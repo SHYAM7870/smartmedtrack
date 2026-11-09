@@ -1,27 +1,9 @@
-@extends('layouts.dashboard')
+@extends('layouts.manufacturer')
 
 @section('title', 'Edit Medicine | ' . $product->product_name)
 @section('page-title', 'Edit Medicine Formulation')
 @section('page-subtitle', 'Update Product Specs, Packaging, and Regulatory Approval Records')
 
-@section('sidebar-menu')
-    <a href="{{ route('manufacturer.dashboard') }}" class="nav-link-custom {{ request()->routeIs('manufacturer.dashboard') ? 'active' : '' }}">
-        <i class="bi bi-speedometer2"></i>
-        <span>Dashboard</span>
-    </a>
-    <a href="{{ route('manufacturer.products.index') }}" class="nav-link-custom {{ request()->routeIs('manufacturer.products.*') ? 'active' : '' }}">
-        <i class="bi bi-capsule"></i>
-        <span>Medicines & Products</span>
-    </a>
-    <a href="{{ route('manufacturer.rawmaterials.index') }}" class="nav-link-custom {{ request()->routeIs('manufacturer.rawmaterials.*') ? 'active' : '' }}">
-        <i class="bi bi-layers-half"></i>
-        <span>Raw Materials</span>
-    </a>
-    <a href="{{ route('manufacturer.profile') }}" class="nav-link-custom {{ request()->routeIs('manufacturer.profile') ? 'active' : '' }}">
-        <i class="bi bi-building"></i>
-        <span>Company Profile</span>
-    </a>
-@endsection
 
 @section('content')
     <div class="row justify-content-center">

@@ -36,8 +36,23 @@ class Product extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
     public function batches()
     {
         return $this->hasMany(ProductBatch::class, 'product_id');
+    }
+
+    public function productionPlans()
+    {
+        return $this->hasMany(ProductionPlan::class, 'product_id');
+    }
+
+    public function productionRecords()
+    {
+        return $this->hasMany(ProductionRecord::class, 'product_id');
     }
 }

@@ -11,89 +11,103 @@ class ManufacturerDashboardController extends Controller
     {
         $user = Auth::user()->load('manufacturerProfile');
         $dbProductCount = \App\Models\Product::where('user_id', $user->id)->count();
+        $dbBatchCount = \App\Models\ProductBatch::where('user_id', $user->id)->count();
+        $dbPlanCount = \App\Models\ProductionPlan::where('user_id', $user->id)->count();
+        $dbInProduction = \App\Models\ProductionPlan::where('user_id', $user->id)->where('status', 'in_progress')->count();
+        $dbRecordCount = \App\Models\ProductionRecord::where('user_id', $user->id)->count();
+        $dbTotalProduced = \App\Models\ProductionRecord::where('user_id', $user->id)->sum('quantity_produced');
+        $dbPassedQC = \App\Models\ProductionRecord::where('user_id', $user->id)->where('quality_status', 'passed')->count();
+        $dbPendingQC = \App\Models\ProductionRecord::where('user_id', $user->id)->where('quality_status', 'pending_qa')->count();
 
         // Operational Metrics for Manufacturer Dashboard
         $metrics = [
-            'total_medicines' => $dbProductCount > 0 ? $dbProductCount : 24,
-            'active_batches' => 18,
-            'batches_in_production' => 7,
-            'completed_batches' => 45,
-            'pending_quality_checks' => 3,
-            'approved_batches' => 42,
-            'rejected_batches' => 1,
-            'current_inventory' => '128,450 units',
-            'low_stock_products' => 2,
-            'near_expiry_batches' => 4,
-            'expired_batches' => 0,
-            'pending_distributor_orders' => 6,
-            'shipments_in_transit' => 5,
-            'delivered_shipments' => 68,
-            'recall_alerts' => 0,
-            'verification_requests' => 342,
+            'total_medicines' => $dbProductCount,
+            'active_batches' => $dbBatchCount,
+            'batches_in_production' => $dbInProduction,
+            'completed_batches' => $dbRecordCount,
+            'pending_quality_checks' => $dbPendingQC,
+            'approved_batches' => $dbPassedQC,
+            'rejected_batches' => \App\Models\ProductionRecord::where('user_id', $user->id)->where('quality_status', 'failed')->count(),
+            'current_inventory' => number_format($dbTotalProduced) . ' units',
+            'low_stock_products' => 0,
+            'near_expiry_batches' => \App\Models\ProductBatch::where('user_id', $user->id)
+                ->whereDate('expiry_date', '>=', now())
+                ->whereDate('expiry_date', '<=', now()->addDays(90))
+                ->count(),
+            'expired_batches' => \App\Models\ProductBatch::where('user_id', $user->id)
+                ->whereDate('expiry_date', '<', now())
+                ->count(),
+            'pending_distributor_orders' => \App\Models\Order::where('manufacturer_id', $user->id)->where('status', 'pending')->count(),
+            'shipments_in_transit' => \App\Models\Shipment::where('sender_id', $user->id)->where('status', 'in_transit')->count(),
+            'delivered_shipments' => \App\Models\Shipment::where('sender_id', $user->id)->where('status', 'delivered')->count(),
+            'recall_alerts' => \App\Models\ProductBatch::where('user_id', $user->id)->where('status', 'recalled')->count(),
+            'verification_requests' => \App\Models\VerificationLog::whereHas('batch', function($q) use ($user) {
+                $q->where('user_id', $user->id);
+            })->count(),
         ];
 
         // Low stock products alert list
-        $lowStockItems = [
-            ['name' => 'Amoxicillin 500mg (Capsules)', 'sku' => 'MED-AMX-500', 'current_stock' => 320, 'min_threshold' => 1000, 'status' => 'Critical Low'],
-            ['name' => 'Paracetamol 650mg (Oral Suspension)', 'sku' => 'MED-PCM-650', 'current_stock' => 480, 'min_threshold' => 1200, 'status' => 'Reorder Soon'],
-        ];
+        $lowStockItems = [];
 
         // Near-expiry batches
-        $nearExpiryBatches = [
-            ['batch_no' => 'BAT-2025-089A', 'product' => 'Azithromycin 250mg', 'quantity' => '2,500 units', 'expiry_date' => '2026-10-15', 'days_left' => 37],
-            ['batch_no' => 'BAT-2025-112B', 'product' => 'Cefixime 200mg', 'quantity' => '1,800 units', 'expiry_date' => '2026-10-30', 'days_left' => 52],
-            ['batch_no' => 'BAT-2025-144C', 'product' => 'Metformin 500mg', 'quantity' => '4,000 units', 'expiry_date' => '2026-11-12', 'days_left' => 65],
-            ['batch_no' => 'BAT-2025-190A', 'product' => 'Pantoprazole 40mg', 'quantity' => '3,200 units', 'expiry_date' => '2026-11-28', 'days_left' => 81],
-        ];
+        $nearExpiryBatches = \App\Models\ProductBatch::with('product')
+            ->where('user_id', $user->id)
+            ->whereDate('expiry_date', '>=', now())
+            ->whereDate('expiry_date', '<=', now()->addDays(90))
+            ->take(5)
+            ->get()
+            ->map(function ($b) {
+                return [
+                    'batch_no' => $b->batch_number,
+                    'product' => $b->product->product_name ?? 'Unknown',
+                    'quantity' => $b->quantity,
+                    'unit' => $b->unit_of_measurement,
+                    'expiry_date' => $b->expiry_date->format('Y-m-d'),
+                    'days_left' => now()->startOfDay()->diffInDays($b->expiry_date, false),
+                ];
+            })->toArray();
 
-        // Recent operational activities
-        $recentActivities = [
-            [
-                'type' => 'batch_produced',
-                'title' => 'Batch Production Completed',
-                'description' => 'Batch #BAT-2026-044 (Paracetamol 500mg, 10,000 units) moved to QA Inspection.',
-                'time' => '15 mins ago',
-                'badge' => 'Production',
-                'badge_color' => 'primary',
-                'icon' => 'bi-gear-wide-connected'
-            ],
-            [
-                'type' => 'qc_approved',
-                'title' => 'Quality Control Certificate Approved',
-                'description' => 'Batch #BAT-2026-041 passed HPLC Assay & Dissolution QA standards.',
-                'time' => '1 hour ago',
-                'badge' => 'Quality Pass',
-                'badge_color' => 'success',
-                'icon' => 'bi-check-circle-fill'
-            ],
-            [
-                'type' => 'order_received',
-                'title' => 'New Distributor Order Received',
-                'description' => 'Global Med Logistics requested 5,000 units of Amoxicillin 500mg.',
-                'time' => '3 hours ago',
-                'badge' => 'Order #ORD-9821',
-                'badge_color' => 'warning',
-                'icon' => 'bi-bag-check-fill'
-            ],
-            [
-                'type' => 'shipment_dispatched',
-                'title' => 'Shipment Dispatched & In Transit',
-                'description' => 'Consignment #TRK-88190 departed facility bound for Apex Distribution Hub.',
-                'time' => '6 hours ago',
-                'badge' => 'In Transit',
-                'badge_color' => 'info',
-                'icon' => 'bi-truck'
-            ],
-            [
-                'type' => 'verification_check',
-                'title' => 'Barcode / Verification Spike Logged',
-                'description' => '42 retail pharmacy verifications logged with 100% genuine validation.',
-                'time' => 'Yesterday',
-                'badge' => 'Verification',
-                'badge_color' => 'teal',
-                'icon' => 'bi-qr-code-scan'
-            ],
-        ];
+        // Recent operational activities from AuditLog or production records
+        $recentActivities = \App\Models\AuditLog::where('user_id', $user->id)
+            ->orderBy('created_at', 'desc')
+            ->take(6)
+            ->get()
+            ->map(function ($log) {
+                return [
+                    'type' => $log->category,
+                    'title' => $log->action,
+                    'description' => $log->details ? (is_string($log->details) ? $log->details : json_encode($log->details)) : 'Logged by ' . $log->category,
+                    'time' => $log->created_at ? $log->created_at->diffForHumans() : 'Just now',
+                    'badge' => ucfirst($log->category),
+                    'badge_color' => match($log->category) {
+                        'production' => 'primary',
+                        'quality'    => 'success',
+                        'shipment'   => 'info',
+                        default      => 'secondary'
+                    },
+                    'icon' => match($log->category) {
+                        'production' => 'bi-gear-wide-connected',
+                        'quality'    => 'bi-check-circle-fill',
+                        'shipment'   => 'bi-truck',
+                        default      => 'bi-activity'
+                    }
+                ];
+            })->toArray();
+
+        // Fallback default activities if no logs yet
+        if (empty($recentActivities)) {
+            $recentActivities = [
+                [
+                    'type' => 'production',
+                    'title' => 'System Ready for Production',
+                    'description' => 'Create a Production Plan or record a Batch Run to start tracing.',
+                    'time' => 'Now',
+                    'badge' => 'Ready',
+                    'badge_color' => 'teal',
+                    'icon' => 'bi-check2-circle'
+                ]
+            ];
+        }
 
         return view('manufacturer.dashboard', compact('user', 'metrics', 'lowStockItems', 'nearExpiryBatches', 'recentActivities'));
     }

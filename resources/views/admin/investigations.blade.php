@@ -49,22 +49,22 @@
     </div>
 
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0" style="width: 100%;">
             <thead class="table-light small text-muted text-uppercase" style="font-size: 10px;">
                 <tr>
-                    <th class="ps-4">Case Number & Incident</th>
-                    <th>Priority</th>
-                    <th>Target Batch / Entity</th>
-                    <th>Investigator</th>
-                    <th>Status</th>
-                    <th>Opened Date</th>
-                    <th class="text-end pe-4">Manage</th>
+                    <th class="ps-3" style="width: 28%;">Case Number & Incident</th>
+                    <th style="width: 10%;">Priority</th>
+                    <th style="width: 22%;">Target Batch / Entity</th>
+                    <th style="width: 15%;">Investigator</th>
+                    <th style="width: 11%;">Status</th>
+                    <th style="width: 8%;">Opened Date</th>
+                    <th class="text-end pe-3" style="width: 6%;">Manage</th>
                 </tr>
             </thead>
             <tbody class="small">
                 @forelse ($investigations as $inv)
                 <tr>
-                    <td class="ps-4">
+                    <td class="ps-3">
                         <code>{{ $inv->case_number }}</code>
                         <div class="fw-bold text-dark mt-1">{{ $inv->title }}</div>
                         <small class="text-muted" style="font-size: 11px;">Type: {{ str_replace('_', ' ', $inv->incident_type) }}</small>
@@ -101,12 +101,12 @@
                         </span>
                     </td>
 
-                    <td class="text-muted">{{ $inv->created_at->format('M d, Y H:i') }}</td>
+                    <td class="text-muted text-nowrap">{{ $inv->created_at->format('M d, Y') }}</td>
 
-                    <td class="text-end pe-4">
-                        <button type="button" class="btn btn-sm btn-outline-dark rounded-2 px-2.5 py-1 fw-semibold" 
+                    <td class="text-end pe-3">
+                        <button type="button" class="btn btn-sm btn-outline-dark rounded-2 px-2.5 py-1 fw-semibold text-nowrap" 
                                 data-bs-toggle="modal" data-bs-target="#updateModal{{ $inv->id }}">
-                            Update Case
+                            Update
                         </button>
                     </td>
                 </tr>

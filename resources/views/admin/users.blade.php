@@ -6,17 +6,32 @@
 
 @push('styles')
 <style>
+.user-table {
+    width: 100%;
+    margin: 0;
+}
+.user-table thead th {
+    padding: 10px 10px;
+    font-size: 10.5px;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+.user-table tbody td {
+    padding: 10px 10px;
+    font-size: 12.5px;
+    vertical-align: middle;
+}
 .user-avatar-badge {
-    width: 42px;
-    height: 42px;
+    width: 34px;
+    height: 34px;
     background: #071A33;
     color: #ffffff;
-    border-radius: 12px;
+    border-radius: 9px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: 0.95rem;
+    font-size: 0.85rem;
     flex-shrink: 0;
     border: 2px solid rgba(0, 191, 166, 0.35);
 }
@@ -120,33 +135,33 @@
     </div>
 
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light small text-muted text-uppercase" style="font-size: 10px; letter-spacing: 0.5px;">
+        <table class="table table-hover align-middle mb-0 user-table">
+            <thead class="table-light text-muted text-uppercase" style="font-size: 10px; letter-spacing: 0.5px;">
                 <tr>
-                    <th class="ps-4">Entity & User</th>
-                    <th>Role</th>
-                    <th>License / Reg No.</th>
-                    <th>Contact & Location</th>
-                    <th>Account Status</th>
-                    <th>Registered</th>
-                    <th class="text-end pe-4">Management Actions</th>
+                    <th class="ps-3" style="width: 26%;">Entity & User</th>
+                    <th style="width: 12%;">Role</th>
+                    <th style="width: 16%;">License / Reg</th>
+                    <th style="width: 18%;">Contact & Location</th>
+                    <th style="width: 12%;">Account Status</th>
+                    <th style="width: 8%;">Registered</th>
+                    <th class="text-end pe-3" style="width: 8%;">Actions</th>
                 </tr>
             </thead>
             <tbody class="small">
                 @forelse ($users as $user)
                 <tr>
                     <!-- Entity & User -->
-                    <td class="ps-4">
-                        <div class="d-flex align-items-center gap-2.5">
+                    <td class="ps-3">
+                        <div class="d-flex align-items-center gap-2">
                             <div class="user-avatar-badge">
                                 {{ strtoupper(substr($user->name, 0, 1)) }}
                             </div>
-                            <div>
-                                <a href="{{ route('admin.users.show', $user->id) }}" class="fw-bold text-dark text-decoration-none hover-teal" style="font-size: 0.9rem;">
+                            <div class="min-w-0">
+                                <a href="{{ route('admin.users.show', $user->id) }}" class="fw-bold text-dark text-decoration-none hover-teal text-truncate d-block" style="font-size: 0.88rem; max-width: 200px;">
                                     {{ $user->name }}
                                 </a>
-                                <div class="text-muted small fw-semibold">{{ $user->organization_name }}</div>
-                                <div class="text-muted" style="font-size: 10px;">{{ $user->email }}</div>
+                                <div class="text-muted small fw-semibold text-truncate" style="max-width: 200px;">{{ $user->organization_name }}</div>
+                                <div class="text-muted text-truncate" style="font-size: 10px; max-width: 200px;">{{ $user->email }}</div>
                             </div>
                         </div>
                     </td>
@@ -186,9 +201,9 @@
                     </td>
 
                     <!-- Contact & Location -->
-                    <td>
+                    <td style="max-width: 170px;">
                         <div><i class="bi bi-telephone text-muted me-1" style="font-size: 10px;"></i> {{ $user->phone ?? 'N/A' }}</div>
-                        <div class="text-muted" style="font-size: 11px;">
+                        <div class="text-muted text-truncate" style="font-size: 11px;">
                             <i class="bi bi-geo-alt text-muted" style="font-size: 10px;"></i>
                             @if ($user->manufacturerProfile)
                                 {{ $user->manufacturerProfile->city }}, {{ $user->manufacturerProfile->state }}
@@ -203,39 +218,39 @@
                     <!-- Status -->
                     <td>
                         @if ($user->status === 'approved' || $user->status === 'verified')
-                            <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill fw-semibold">
+                            <span class="badge bg-success-subtle text-success px-2.5 py-1 rounded-pill fw-semibold">
                                 <i class="bi bi-check-circle-fill me-1"></i> Active / Approved
                             </span>
                         @elseif ($user->status === 'under_review')
-                            <span class="badge bg-info-subtle text-info px-3 py-1 rounded-pill fw-semibold">
+                            <span class="badge bg-info-subtle text-info px-2.5 py-1 rounded-pill fw-semibold">
                                 <i class="bi bi-search me-1"></i> Under Review
                             </span>
                         @elseif ($user->status === 'pending')
-                            <span class="badge bg-warning-subtle text-warning px-3 py-1 rounded-pill fw-semibold">
+                            <span class="badge bg-warning-subtle text-warning px-2.5 py-1 rounded-pill fw-semibold">
                                 <i class="bi bi-hourglass-split me-1"></i> Pending Review
                             </span>
                         @elseif ($user->status === 'suspended' || $user->status === 'blocked')
-                            <span class="badge bg-danger-subtle text-danger px-3 py-1 rounded-pill fw-semibold">
+                            <span class="badge bg-danger-subtle text-danger px-2.5 py-1 rounded-pill fw-semibold">
                                 <i class="bi bi-slash-circle me-1"></i> Blocked / Suspended
                             </span>
                         @elseif ($user->status === 'deactivated')
-                            <span class="badge bg-secondary-subtle text-secondary px-3 py-1 rounded-pill fw-semibold">
+                            <span class="badge bg-secondary-subtle text-secondary px-2.5 py-1 rounded-pill fw-semibold">
                                 <i class="bi bi-power me-1"></i> Deactivated
                             </span>
                         @elseif ($user->status === 'expired')
-                            <span class="badge bg-secondary text-white px-3 py-1 rounded-pill fw-semibold">
+                            <span class="badge bg-secondary text-white px-2.5 py-1 rounded-pill fw-semibold">
                                 <i class="bi bi-clock-history me-1"></i> Expired
                             </span>
                         @else
-                            <span class="badge bg-danger text-white px-3 py-1 rounded-pill fw-semibold">Rejected</span>
+                            <span class="badge bg-danger text-white px-2.5 py-1 rounded-pill fw-semibold">Rejected</span>
                         @endif
                     </td>
 
                     <!-- Registered Date -->
-                    <td class="text-muted">{{ $user->created_at->format('M d, Y') }}</td>
+                    <td class="text-muted text-nowrap">{{ $user->created_at->format('M d, Y') }}</td>
 
                     <!-- Actions -->
-                    <td class="text-end pe-4">
+                    <td class="text-end pe-3">
                         <div class="d-inline-flex gap-1 align-items-center">
                             <!-- View Details Button -->
                             <a href="{{ route('admin.users.show', $user->id) }}" class="btn btn-sm btn-light border rounded-2 px-2 py-1" title="View Full Profile & Activity Logs">

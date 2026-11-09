@@ -5,618 +5,1142 @@
 @section('page-subtitle', 'Real-Time National Pharmaceutical Supply Chain & Regulatory Surveillance')
 
 @push('styles')
-<style>
-/* Stat Cards Enhancement */
-.stat-card-custom {
-    border-radius: 16px;
-    padding: 1.3rem 1.4rem;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-}
-.stat-card-custom:hover {
-    transform: translateY(-3px);
-}
-.stat-icon-wrap {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.4rem;
-    flex-shrink: 0;
-    transition: transform 0.2s ease;
-}
-.stat-card-custom:hover .stat-icon-wrap {
-    transform: scale(1.08);
-}
+    <style>
+        .authority-dashboard {
+            --navy: #10213d;
+            --blue: #2563eb;
+            --teal: #0d9488;
+            --text: var(--smt-text-dark, #172b4d);
+            --muted: var(--smt-text-muted, #718096);
+            --border: var(--smt-border-color, #e4eaf2);
+            --bg: var(--smt-soft-bg, #f4f7fb);
+            --card-bg: var(--smt-card-bg, #ffffff);
+            --red: #c53737;
+            --green: #16834b;
+            --yellow: #986400;
+            --purple: #7c3aed;
+            color: var(--text);
+        }
 
-.table-custom th {
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.7px;
-    color: #64748b;
-    background: #f8fafc;
-    border-bottom: 1px solid #e2e8f0;
-    padding: 12px 16px;
-}
-.table-custom td {
-    padding: 14px 16px;
-    vertical-align: middle;
-    font-size: 0.85rem;
-}
+        .authority-dashboard * {
+            box-sizing: border-box;
+        }
 
-/* Pulse dot for live node */
-.live-pulse {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #10b981;
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-    animation: livePulse 1.8s infinite;
-    display: inline-block;
-}
-@keyframes livePulse {
-    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-    70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
-    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-}
-</style>
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: 28px 32px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            color: #ffffff;
+            background: radial-gradient(circle at 90% 10%, rgba(13, 148, 136, 0.22), transparent 35%), linear-gradient(135deg, #091322 0%, #10213d 60%, #0d3b44 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px rgba(16, 33, 61, 0.15);
+        }
+
+        .hero h1 {
+            font-size: clamp(22px, 2.5vw, 30px);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin: 12px 0 8px;
+            color: #ffffff;
+        }
+
+        .hero p {
+            max-width: 720px;
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 13.5px;
+            line-height: 1.55;
+            margin: 0;
+        }
+
+        .eyebrow,
+        .hero-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .eyebrow {
+            background: rgba(13, 148, 136, 0.18);
+            border: 1px solid rgba(13, 148, 136, 0.35);
+            color: #2dd4bf;
+        }
+
+        .hero-status {
+            margin-top: 18px;
+            margin-right: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .hero-status strong {
+            color: #ffffff;
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
+        }
+
+        .hero-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .hero-btn,
+        .panel-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .hero-btn {
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        .hero-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 24px 0 14px;
+        }
+
+        .section h6 {
+            margin: 0;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+        }
+
+        .section span {
+            height: 1px;
+            flex: 1;
+            background: var(--border);
+        }
+
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .kpi {
+            padding: 18px 20px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--card-bg);
+            box-shadow: 0 4px 16px rgba(16, 33, 61, 0.04);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .kpi:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(16, 33, 61, 0.08);
+        }
+
+        .kpi-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .kpi label {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .kpi h3 {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text);
+        }
+
+        .icon {
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 11px;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .kpi-foot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border);
+            margin-top: 14px;
+            padding-top: 10px;
+        }
+
+        .kpi-foot small {
+            color: var(--muted);
+            font-size: 11.5px;
+            font-weight: 500;
+        }
+
+        .kpi-foot a {
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--teal);
+            font-size: 12px;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .kpi-foot a:hover {
+            background: var(--teal);
+            color: #ffffff;
+        }
+
+        .risks {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .risk {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--card-bg);
+            box-shadow: 0 2px 10px rgba(16, 33, 61, 0.03);
+        }
+
+        .risk .icon {
+            width: 38px;
+            height: 38px;
+            font-size: 16px;
+        }
+
+        .risk strong {
+            display: block;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .risk small {
+            display: block;
+            color: var(--muted);
+            font-size: 11.5px;
+            margin-top: 2px;
+        }
+
+        .panel {
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--card-bg);
+            box-shadow: 0 4px 16px rgba(16, 33, 61, 0.04);
+        }
+
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .panel-title .icon {
+            width: 38px;
+            height: 38px;
+        }
+
+        .panel-title h6 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .panel-title small {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        .panel-btn {
+            color: var(--text);
+            background: var(--bg);
+            border: 1px solid var(--border);
+        }
+
+        .panel-btn:hover {
+            color: var(--teal);
+            border-color: var(--teal);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        .table {
+            width: 100%;
+            margin: 0;
+            color: var(--text);
+            --bs-table-bg: transparent;
+            --bs-table-color: var(--text);
+        }
+
+        .table th {
+            padding: 10px 12px;
+            background: var(--bg);
+            color: var(--muted);
+            border-bottom: 1px solid var(--border);
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            white-space: nowrap;
+        }
+
+        .table td {
+            padding: 11px 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            vertical-align: middle;
+            color: var(--text);
+        }
+
+        .table tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .table tbody tr:hover {
+            background: var(--bg);
+        }
+
+        .entity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #10213d, #0d9488);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .entity strong {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .entity small {
+            color: var(--muted);
+            font-size: 11.5px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 9px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge.blue {
+            background: #eff6ff;
+            color: #2563eb;
+            border: 1px solid rgba(37, 99, 235, 0.2);
+        }
+
+        .badge.teal {
+            background: #e6f7f5;
+            color: #0d9488;
+            border: 1px solid rgba(13, 148, 136, 0.2);
+        }
+
+        .badge.purple {
+            background: #f5f3ff;
+            color: #7c3aed;
+            border: 1px solid rgba(124, 58, 237, 0.2);
+        }
+
+        .badge.warning {
+            background: #fffbeb;
+            color: #986400;
+            border: 1px solid rgba(152, 100, 0, 0.2);
+        }
+
+        .badge.danger {
+            background: #fef2f2;
+            color: #c53737;
+            border: 1px solid rgba(197, 55, 55, 0.2);
+        }
+
+        .badge.success {
+            background: #ecfdf5;
+            color: #16834b;
+            border: 1px solid rgba(22, 131, 75, 0.2);
+        }
+
+        .code {
+            padding: 3px 7px;
+            border-radius: 5px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            font-size: 11.5px;
+            font-family: monospace;
+            color: var(--teal);
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 6px;
+        }
+
+        .action {
+            border: 0;
+            border-radius: 7px;
+            padding: 6px 11px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .approve {
+            background: #16834b;
+            color: #ffffff;
+        }
+
+        .approve:hover {
+            background: #126639;
+        }
+
+        .reject {
+            background: var(--card-bg);
+            color: #c53737;
+            border: 1px solid rgba(197, 55, 55, 0.3);
+        }
+
+        .reject:hover {
+            background: #c53737;
+            color: #ffffff;
+        }
+
+        .feed-item,
+        .audit-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .feed-item:last-child,
+        .audit-item:last-child {
+            border-bottom: 0;
+        }
+
+        .feed-main {
+            display: flex;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .feed-icon {
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 38px;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .feed-icon.danger {
+            background: #fef2f2;
+            color: #c53737;
+        }
+
+        .feed-icon.teal {
+            background: #e6f7f5;
+            color: #0d9488;
+        }
+
+        .feed-title,
+        .audit-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .feed-meta,
+        .audit-details {
+            color: var(--muted);
+            font-size: 11.5px;
+            line-height: 1.5;
+            margin-top: 3px;
+        }
+
+        .feed-alert {
+            color: #c53737;
+            font-size: 11.5px;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .feed-side,
+        .audit-side {
+            text-align: right;
+            flex: 0 0 auto;
+        }
+
+        .audit-item {
+            align-items: flex-start;
+        }
+
+        .audit-title i {
+            color: var(--teal);
+        }
+
+        .audit-side small {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 36px 20px;
+            color: var(--muted);
+            font-size: 12.5px;
+        }
+
+        .empty i {
+            display: block;
+            font-size: 26px;
+            margin-bottom: 8px;
+            color: var(--green);
+        }
+
+        .modal-content {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            background: var(--card-bg);
+            color: var(--text);
+        }
+
+        .modal-header {
+            border: 0;
+            background: linear-gradient(135deg, #991b1b, #c53737);
+            color: #ffffff;
+            padding: 16px 20px;
+        }
+
+        .modal-title {
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            border-top: 1px solid var(--border);
+            padding: 14px 20px;
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 5px;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 8px;
+            font-size: 13px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            box-shadow: none;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+            background-color: var(--card-bg);
+            color: var(--text);
+        }
+
+        /* Dark Mode Theme Support */
+        body.dark-theme .authority-dashboard,
+        html[data-theme="dark"] .authority-dashboard,
+        body[data-theme="dark"] .authority-dashboard,
+        body.dark-mode .authority-dashboard,
+        body.dark .authority-dashboard,
+        [data-bs-theme="dark"] .authority-dashboard {
+            --text: var(--smt-text-dark, #f8fafc);
+            --muted: var(--smt-text-muted, #94a3b8);
+            --border: var(--smt-border-color, rgba(255, 255, 255, 0.09));
+            --bg: var(--smt-soft-bg, #0a1220);
+            --card-bg: var(--smt-card-bg, #10213d);
+        }
+
+        body.dark-theme .icon[style*="background:#f5f8fc"] {
+            background: rgba(255, 255, 255, 0.06) !important;
+        }
+
+        body.dark-theme .badge.blue {
+            background: rgba(37, 99, 235, 0.2);
+            color: #93c5fd;
+            border-color: rgba(37, 99, 235, 0.35);
+        }
+
+        body.dark-theme .badge.teal {
+            background: rgba(13, 148, 136, 0.2);
+            color: #5eead4;
+            border-color: rgba(13, 148, 136, 0.35);
+        }
+
+        body.dark-theme .badge.purple {
+            background: rgba(124, 58, 237, 0.2);
+            color: #d8b4fe;
+            border-color: rgba(124, 58, 237, 0.35);
+        }
+
+        body.dark-theme .badge.warning {
+            background: rgba(152, 100, 0, 0.25);
+            color: #fde68a;
+            border-color: rgba(152, 100, 0, 0.4);
+        }
+
+        body.dark-theme .badge.danger {
+            background: rgba(197, 55, 55, 0.2);
+            color: #fca5a5;
+            border-color: rgba(197, 55, 55, 0.35);
+        }
+
+        body.dark-theme .badge.success {
+            background: rgba(22, 131, 75, 0.2);
+            color: #86efac;
+            border-color: rgba(22, 131, 75, 0.35);
+        }
+
+        body.dark-theme .feed-icon.danger {
+            background: rgba(197, 55, 55, 0.2);
+            color: #f87171;
+        }
+
+        body.dark-theme .feed-icon.teal {
+            background: rgba(13, 148, 136, 0.2);
+            color: #2dd4bf;
+        }
+
+        body.dark-theme .code {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #2dd4bf;
+        }
+
+        body.dark-theme .reject {
+            background: rgba(197, 55, 55, 0.15);
+            color: #fca5a5;
+            border-color: rgba(197, 55, 55, 0.35);
+        }
+
+        body.dark-theme .reject:hover {
+            background: #c53737;
+            color: #ffffff;
+        }
+
+        @media(max-width:1199px) {
+            .kpis {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .risks {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width:991px) {
+            .kpis {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .hero-actions {
+                justify-content: flex-start;
+                margin-top: 18px;
+            }
+        }
+
+        @media(max-width:600px) {
+            .hero {
+                padding: 20px;
+                border-radius: 14px;
+            }
+
+            .hero h1 {
+                font-size: 22px;
+            }
+
+            .hero p {
+                font-size: 12px;
+            }
+
+            .hero-status {
+                width: 100%;
+                margin-top: 8px;
+            }
+
+            .hero-actions {
+                display: grid;
+                grid-template-columns: 1fr;
+            }
+
+            .kpis {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .risks {
+                grid-template-columns: 1fr;
+            }
+
+            .feed-item {
+                flex-direction: column;
+            }
+
+            .feed-side {
+                text-align: left;
+                padding-left: 50px;
+            }
+
+            .audit-item {
+                flex-direction: column;
+            }
+
+            .audit-side {
+                text-align: left;
+            }
+        }
+    </style>
 @endpush
 
 @section('content')
+    <div class="authority-dashboard">
 
-<!-- 1. GREETING & REGULATORY STATUS BANNER -->
-<div class="mb-4 p-4 rounded-4 text-white position-relative overflow-hidden" 
-     style="background: linear-gradient(135deg, #061528 0%, #0a2547 50%, #004d43 100%); box-shadow: 0 12px 35px rgba(6, 21, 40, 0.22); border: 1px solid rgba(0, 191, 166, 0.25);">
-    <div class="row align-items-center">
-        <div class="col-lg-8">
-            <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
-                <span class="badge px-3 py-1.5 rounded-pill fw-bold" style="background: rgba(0, 191, 166, 0.2); color: #00f0d4; border: 1px solid rgba(0, 191, 166, 0.4);">
-                    <i class="bi bi-shield-check me-1"></i> Authority Central Command
-                </span>
-                <span class="text-light small opacity-75 d-flex align-items-center gap-1">
-                    <span class="live-pulse me-1"></span> Blockchain Ledger: <strong>Sync Active (#849,201)</strong>
-                </span>
-            </div>
-            <h3 class="fw-800 mb-1" style="letter-spacing: -0.5px;">Welcome back, {{ Auth::user()->name }}</h3>
-            <p class="text-light opacity-75 mb-0 small" style="max-width: 680px;">
-                Real-time national pharmaceutical surveillance. Monitor manufacturing output, verify licensed distributors, inspect suspicious QR scans, and issue regulatory recalls.
-            </p>
-        </div>
-        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
-            <div class="d-inline-flex flex-wrap gap-2">
-                <button type="button" class="btn btn-sm btn-outline-light rounded-3 px-3 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#quickRecallModal">
-                    <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i> Issue Emergency Recall
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- ==========================================================================
-     2. EXECUTIVE METRICS GRID — COMPLETE SYSTEM OVERVIEW
-     ========================================================================== -->
-<div class="row g-3 mb-4">
-
-    <!-- Row 1: Organizations Metrics -->
-    <div class="col-sm-6 col-xl-3">
-        <div class="stat-card-custom" style="border-left: 4px solid #3b82f6;">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-                <div>
-                    <span class="text-muted small fw-semibold">Manufacturers</span>
-                    <h3 class="fw-bold text-dark mt-1 mb-0">{{ $totalManufacturers }}</h3>
-                </div>
-                <div class="stat-icon-wrap" style="background: rgba(59, 130, 246, 0.12); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.25);">
-                    <i class="bi bi-building"></i>
-                </div>
-            </div>
-            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                <small class="text-muted" style="font-size: 11px;">Pharma Production Hubs</small>
-                <a href="{{ route('admin.manufacturers') }}" class="text-decoration-none small fw-bold" style="color: #3b82f6; font-size: 11px;" title="View Manufacturers"><i class="bi bi-arrow-right-circle-fill fs-6"></i></a>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-sm-6 col-xl-3">
-        <div class="stat-card-custom" style="border-left: 4px solid #00BFA6;">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-                <div>
-                    <span class="text-muted small fw-semibold">Distributors</span>
-                    <h3 class="fw-bold text-dark mt-1 mb-0">{{ $totalDistributors }}</h3>
-                </div>
-                <div class="stat-icon-wrap" style="background: rgba(0, 191, 166, 0.12); color: #00BFA6; border: 1px solid rgba(0, 191, 166, 0.25);">
-                    <i class="bi bi-truck-front-fill"></i>
-                </div>
-            </div>
-            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                <small class="text-muted" style="font-size: 11px;">Wholesale & Cold-Chain</small>
-                <a href="{{ route('admin.distributors') }}" class="text-decoration-none small fw-bold" style="color: #00BFA6; font-size: 11px;" title="View Distributors"><i class="bi bi-arrow-right-circle-fill fs-6"></i></a>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-sm-6 col-xl-3">
-        <div class="stat-card-custom" style="border-left: 4px solid #8b5cf6;">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-                <div>
-                    <span class="text-muted small fw-semibold">Pharmacies</span>
-                    <h3 class="fw-bold text-dark mt-1 mb-0">{{ $totalPharmacies }}</h3>
-                </div>
-                <div class="stat-icon-wrap" style="background: rgba(139, 92, 246, 0.12); color: #8b5cf6; border: 1px solid rgba(139, 92, 246, 0.25);">
-                    <i class="bi bi-bag-plus-fill"></i>
-                </div>
-            </div>
-            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                <small class="text-muted" style="font-size: 11px;">Community & Clinical</small>
-                <a href="{{ route('admin.pharmacies') }}" class="text-decoration-none small fw-bold" style="color: #8b5cf6; font-size: 11px;" title="View Pharmacies"><i class="bi bi-arrow-right-circle-fill fs-6"></i></a>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-sm-6 col-xl-3">
-        <div class="stat-card-custom" style="border-left: 4px solid #f59e0b;">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-                <div>
-                    <span class="text-muted small fw-semibold">Pending Registrations</span>
-                    <h3 class="fw-bold text-dark mt-1 mb-0">{{ $pendingRegistrations }}</h3>
-                </div>
-                <div class="stat-icon-wrap" style="background: rgba(245, 158, 11, 0.12); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.25);">
-                    <i class="bi bi-hourglass-split"></i>
-                </div>
-            </div>
-            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                <small class="text-warning fw-semibold" style="font-size: 11px;">Requires Regulatory Review</small>
-                <a href="{{ route('admin.users', ['status' => 'pending']) }}" class="text-decoration-none small fw-bold text-warning" style="font-size: 11px;" title="Review Registrations"><i class="bi bi-arrow-right-circle-fill fs-6"></i></a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Row 2: Status & Product Metrics -->
-    <div class="col-sm-6 col-xl-3">
-        <div class="stat-card-custom">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-                <div>
-                    <span class="text-muted small fw-semibold">Verified Entities</span>
-                    <h3 class="fw-bold text-success mt-1 mb-0">{{ $verifiedOrganizations }}</h3>
-                </div>
-                <div class="stat-icon-wrap" style="background: rgba(16, 185, 129, 0.12); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.25);">
-                    <i class="bi bi-patch-check-fill"></i>
-                </div>
-            </div>
-            <div class="pt-2 border-top">
-                <small class="text-muted" style="font-size: 11px;">Active WHO-GMP Certified Entities</small>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-sm-6 col-xl-3">
-        <div class="stat-card-custom">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-                <div>
-                    <span class="text-muted small fw-semibold">Suspended Entities</span>
-                    <h3 class="fw-bold text-danger mt-1 mb-0">{{ $suspendedOrganizations }}</h3>
-                </div>
-                <div class="stat-icon-wrap" style="background: rgba(239, 68, 68, 0.12); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.25);">
-                    <i class="bi bi-slash-circle-fill"></i>
-                </div>
-            </div>
-            <div class="pt-2 border-top">
-                <small class="text-muted" style="font-size: 11px;">License Revoked / On Hold</small>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-sm-6 col-xl-3">
-        <div class="stat-card-custom">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-                <div>
-                    <span class="text-muted small fw-semibold">Registered Products</span>
-                    <h3 class="fw-bold text-dark mt-1 mb-0">{{ $totalProducts }}</h3>
-                </div>
-                <div class="stat-icon-wrap icon-tile-dark">
-                    <i class="bi bi-capsule-pill"></i>
-                </div>
-            </div>
-            <div class="pt-2 border-top">
-                <small class="text-muted" style="font-size: 11px;">Approved Formulations</small>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-sm-6 col-xl-3">
-        <div class="stat-card-custom">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-                <div>
-                    <span class="text-muted small fw-semibold">Total Batches</span>
-                    <h3 class="fw-bold text-dark mt-1 mb-0">{{ $totalBatches }}</h3>
-                </div>
-                <div class="stat-icon-wrap" style="background: rgba(0, 191, 166, 0.12); color: #00BFA6; border: 1px solid rgba(0, 191, 166, 0.25);">
-                    <i class="bi bi-boxes"></i>
-                </div>
-            </div>
-            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                <small class="text-muted" style="font-size: 11px;">Serialized Production Lots</small>
-                <a href="{{ route('admin.batches') }}" class="text-decoration-none small fw-bold" style="color: #00BFA6; font-size: 11px;" title="View Batches"><i class="bi bi-arrow-right-circle-fill fs-6"></i></a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Row 3: Surveillance, Recalls & Counterfeits -->
-    <div class="col-sm-6 col-xl-3">
-        <div class="stat-card-custom" style="border-left: 4px solid #00BFA6;">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-                <div>
-                    <span class="text-muted small fw-semibold">Active Shipments</span>
-                    <h3 class="fw-bold text-dark mt-1 mb-0">{{ $activeShipments }}</h3>
-                </div>
-                <div class="stat-icon-wrap" style="background: rgba(0, 191, 166, 0.12); color: #00BFA6; border: 1px solid rgba(0, 191, 166, 0.25);">
-                    <i class="bi bi-geo-alt-fill"></i>
-                </div>
-            </div>
-            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                <small class="text-muted" style="font-size: 11px;">In-Transit Live Telemetry</small>
-                <a href="{{ route('admin.shipments') }}" class="text-decoration-none small fw-bold" style="color: #00BFA6; font-size: 11px;" title="Track Freight"><i class="bi bi-arrow-right-circle-fill fs-6"></i></a>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-sm-6 col-xl-3">
-        <div class="stat-card-custom" style="border-left: 4px solid #ef4444;">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-                <div>
-                    <span class="text-muted small fw-semibold">Recalled Batches</span>
-                    <h3 class="fw-bold text-danger mt-1 mb-0">{{ $recalledBatches }}</h3>
-                </div>
-                <div class="stat-icon-wrap" style="background: rgba(239, 68, 68, 0.12); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.25);">
-                    <i class="bi bi-exclamation-triangle-fill"></i>
-                </div>
-            </div>
-            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                <small class="text-danger fw-semibold" style="font-size: 11px;">Active Regulatory Recalls</small>
-                <a href="{{ route('admin.batches', ['status' => 'recalled']) }}" class="text-decoration-none small fw-bold text-danger" style="font-size: 11px;" title="Recall Details"><i class="bi bi-arrow-right-circle-fill fs-6"></i></a>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-sm-6 col-xl-3">
-        <div class="stat-card-custom" style="border-left: 4px solid #f59e0b;">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-                <div>
-                    <span class="text-muted small fw-semibold">Expired Batches</span>
-                    <h3 class="fw-bold text-warning mt-1 mb-0">{{ $expiredBatches }}</h3>
-                </div>
-                <div class="stat-icon-wrap" style="background: rgba(245, 158, 11, 0.12); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.25);">
-                    <i class="bi bi-clock-history"></i>
-                </div>
-            </div>
-            <div class="pt-2 border-top">
-                <small class="text-muted" style="font-size: 11px;">Past Shelf-Life Limits</small>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-sm-6 col-xl-3">
-        <div class="stat-card-custom" style="border-left: 4px solid #ef4444;">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-                <div>
-                    <span class="text-muted small fw-semibold">Fake / Counterfeits</span>
-                    <h3 class="fw-bold text-danger mt-1 mb-0">{{ $suspiciousVerifications }}</h3>
-                </div>
-                <div class="stat-icon-wrap" style="background: rgba(239, 68, 68, 0.12); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.25);">
-                    <i class="bi bi-shield-x"></i>
-                </div>
-            </div>
-            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                <small class="text-danger fw-semibold" style="font-size: 11px;">Counterfeit Alerts</small>
-                <a href="{{ route('admin.verifications') }}" class="text-decoration-none small fw-bold text-danger" style="font-size: 11px;" title="Inspect Alerts"><i class="bi bi-arrow-right-circle-fill fs-6"></i></a>
-            </div>
-        </div>
-    </div>
-
-</div>
-
-<!-- ==========================================================================
-     3. PENDING REGISTRATION APPROVALS TABLE
-     ========================================================================== -->
-<div class="card border-0 shadow-sm rounded-4 mb-4">
-    <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center border-bottom-0">
-        <div>
-            <h6 class="fw-bold mb-0 text-dark">
-                <i class="bi bi-hourglass-split text-warning me-1"></i> Pending Organization Applications
-            </h6>
-            <small class="text-muted" style="font-size: 11px;">Verify pharmaceutical licenses and issue verified authorization credentials.</small>
-        </div>
-        <span class="badge bg-warning-subtle text-warning px-3 py-2 rounded-pill fw-bold">
-            {{ $pendingUsers->count() }} Waiting
-        </span>
-    </div>
-
-    <div class="table-responsive">
-        <table class="table table-custom align-middle mb-0">
-            <thead>
-                <tr>
-                    <th class="ps-4">Applicant & Entity</th>
-                    <th>Role Type</th>
-                    <th>License / Reg No.</th>
-                    <th>Contact</th>
-                    <th>Status</th>
-                    <th>Submitted</th>
-                    <th class="text-end pe-4">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($pendingUsers as $pUser)
-                <tr>
-                    <td class="ps-4">
-                        <div class="d-flex align-items-center gap-2.5">
-                            <div style="width: 38px; height: 38px; background: #050E1E; color: #ffffff; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem; border: 2px solid #00BFA6;">
-                                {{ strtoupper(substr($pUser->name, 0, 1)) }}
-                            </div>
-                            <div>
-                                <div class="fw-bold text-dark">{{ $pUser->name }}</div>
-                                <div class="text-muted small">{{ $pUser->organization_name }}</div>
-                            </div>
-                        </div>
-                    </td>
-                    <td>
-                        @if ($pUser->role === 'manufacturer' || $pUser->manufacturerProfile)
-                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2.5 py-1 rounded-2">Manufacturer</span>
-                        @elseif ($pUser->role === 'pharmacy' || ($pUser->distributorProfile && $pUser->distributorProfile->organization_type === 'pharmacy'))
-                            <span class="badge px-2.5 py-1 rounded-2" style="background: #f5f3ff; color: #7c3aed; border: 1px solid #ddd6fe;">Pharmacy</span>
-                        @elseif ($pUser->role === 'distributor' || $pUser->role === 'distributor_pharmacy')
-                            <span class="badge bg-info-subtle text-info border border-info-subtle px-2.5 py-1 rounded-2">Distributor</span>
-                        @else
-                            <span class="badge bg-secondary-subtle text-secondary px-2.5 py-1 rounded-2">{{ ucfirst(str_replace('_', ' ', $pUser->role)) }}</span>
-                        @endif
-                    </td>
-                    <td>
-                        @if ($pUser->manufacturerProfile)
-                            <code>{{ $pUser->manufacturerProfile->license_number }}</code>
-                        @elseif ($pUser->distributorProfile)
-                            <code>{{ $pUser->distributorProfile->license_number }}</code>
-                        @else
-                            <span class="text-muted">Standard</span>
-                        @endif
-                    </td>
-                    <td>
-                        <div>{{ $pUser->email }}</div>
-                        <div class="text-muted" style="font-size: 11px;">{{ $pUser->phone ?? 'N/A' }}</div>
-                    </td>
-                    <td>
-                        <span class="status-badge-glow badge-pending">
-                            <i class="bi bi-hourglass-split me-1"></i> Pending
-                        </span>
-                    </td>
-                    <td class="text-muted" style="font-size: 11px;">{{ $pUser->created_at->format('M d, Y H:i') }}</td>
-                    <td class="text-end pe-4">
-                        <div class="d-inline-flex gap-2">
-                            <form method="POST" action="{{ route('admin.users.approve', $pUser->id) }}">
-                                @csrf
-                                <button type="submit" class="btn btn-sm btn-success px-3 rounded-2 fw-semibold" title="Approve and activate organization">
-                                    <i class="bi bi-check-lg me-1"></i> Approve
-                                </button>
-                            </form>
-                            <form method="POST" action="{{ route('admin.users.reject', $pUser->id) }}">
-                                @csrf
-                                <button type="submit" class="btn btn-sm btn-outline-danger px-3 rounded-2 fw-semibold" title="Reject registration" onclick="return confirm('Are you sure you want to reject this application?');">
-                                    <i class="bi bi-x-lg me-1"></i> Reject
-                                </button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="7" class="text-center py-4 text-muted">
-                        <i class="bi bi-check-circle-fill text-success fs-3 d-block mb-1"></i>
-                        No pending applications. All partner registrations are verified and up to date!
-                    </td>
-                </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<!-- ==========================================================================
-     4. TWO-COLUMN SURVEILLANCE FEED: COUNTERFEITS & SHIPMENTS
-     ========================================================================== -->
-<div class="row g-3 mb-4">
-    <!-- Counterfeit & Suspicious Scan Alerts -->
-    <div class="col-lg-6">
-        <div class="card border-0 shadow-sm rounded-4 h-100">
-            <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center border-bottom-0">
-                <div>
-                    <h6 class="fw-bold mb-0 text-dark">
-                        <i class="bi bi-shield-exclamation text-danger me-1"></i> Counterfeit QR Scan Alerts
-                    </h6>
-                    <small class="text-muted" style="font-size: 11px;">High-risk QR scan alerts detected in the field</small>
-                </div>
-                <a href="{{ route('admin.verifications') }}" class="btn btn-sm btn-light rounded-3 fw-bold text-dark">View All</a>
-            </div>
-
-            <div class="card-body p-0">
-                <div class="list-group list-group-flush">
-                    @forelse ($suspiciousLogs as $log)
-                    <div class="list-group-item px-4 py-3 d-flex justify-content-between align-items-center">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="icon-tile icon-tile-danger">
-                                <i class="bi bi-qr-code-scan"></i>
-                            </div>
-                            <div>
-                                <div class="fw-bold text-dark small">{{ $log->product_name ?? 'Pharmaceutical Item' }}</div>
-                                <div class="text-muted" style="font-size: 11px;">
-                                    Serial: <code>{{ $log->serial_number }}</code> &bull; Location: {{ $log->location_city ?? 'Unknown' }}
-                                </div>
-                                <div class="text-danger small mt-1" style="font-size: 11px;">
-                                    <i class="bi bi-exclamation-circle-fill me-1"></i> {{ $log->alert_message }}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="text-end">
-                            <span class="badge bg-danger-subtle text-danger px-2.5 py-1 rounded-pill fw-bold mb-1 d-block">Risk {{ $log->risk_score }}%</span>
-                            <form method="POST" action="{{ route('admin.verifications.resolve', $log->id) }}">
-                                @csrf
-                                <button type="submit" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 10px;">Resolve</button>
-                            </form>
-                        </div>
-                    </div>
-                    @empty
-                    <div class="text-center py-4 text-muted">
-                        <i class="bi bi-shield-check text-success fs-4 d-block mb-1"></i>
-                        No active counterfeit scan threats detected.
-                    </div>
-                    @endforelse
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Active Shipments Tracker -->
-    <div class="col-lg-6">
-        <div class="card border-0 shadow-sm rounded-4 h-100">
-            <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center border-bottom-0">
-                <div>
-                    <h6 class="fw-bold mb-0 text-dark">
-                        <i class="bi bi-truck text-teal me-1" style="color: #00BFA6;"></i> Live Supply Chain Shipments
-                    </h6>
-                    <small class="text-muted" style="font-size: 11px;">Real-time freight custody transfers</small>
-                </div>
-                <a href="{{ route('admin.shipments') }}" class="btn btn-sm btn-light rounded-3 fw-bold text-dark">View All</a>
-            </div>
-
-            <div class="card-body p-0">
-                <div class="list-group list-group-flush">
-                    @forelse ($activeShipmentsList as $shipment)
-                    <div class="list-group-item px-4 py-3 d-flex justify-content-between align-items-center">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="icon-tile icon-tile-teal">
-                                <i class="bi bi-box-arrow-up-right"></i>
-                            </div>
-                            <div>
-                                <div class="fw-bold text-dark small">{{ $shipment->product_name }} ({{ number_format($shipment->quantity) }} units)</div>
-                                <div class="text-muted" style="font-size: 11px;">
-                                    Tracking: <code>{{ $shipment->tracking_number }}</code> &bull; To: {{ $shipment->receiver_name }}
-                                </div>
-                                <div class="text-muted" style="font-size: 10px;">
-                                    From: {{ $shipment->origin_address }} &rarr; {{ $shipment->destination_address }}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="text-end">
-                            @if ($shipment->temperature_alert)
-                                <span class="badge bg-danger-subtle text-danger px-2.5 py-1 rounded-pill fw-bold d-block mb-1">
-                                    <i class="bi bi-thermometer-high"></i> Temp Alert
-                                </span>
-                            @else
-                                <span class="badge bg-primary-subtle text-primary px-2.5 py-1 rounded-pill fw-bold d-block mb-1">
-                                    In Transit
-                                </span>
-                            @endif
-                            <small class="text-muted" style="font-size: 10px;">ETA: {{ $shipment->estimated_delivery ? $shipment->estimated_delivery->format('M d') : 'Pending' }}</small>
-                        </div>
-                    </div>
-                    @empty
-                    <div class="text-center py-4 text-muted">
-                        <i class="bi bi-check-circle text-muted fs-4 d-block mb-1"></i>
-                        No active shipments in transit.
-                    </div>
-                    @endforelse
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- ==========================================================================
-     5. RECENT AUDIT ACTIVITIES SECTION
-     ========================================================================== -->
-<div class="row g-3">
-    <!-- Recent Audit Activity Log -->
-    <div class="col-lg-12">
-        <div class="card border-0 shadow-sm rounded-4 h-100">
-            <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center border-bottom-0">
-                <div>
-                    <h6 class="fw-bold mb-0 text-dark">
-                        <i class="bi bi-journal-text text-teal me-1" style="color: #00BFA6;"></i> Regulatory Audit Trail
-                    </h6>
-                    <small class="text-muted" style="font-size: 11px;">Cryptographically logged administrative & supply events</small>
-                </div>
-                <a href="{{ route('admin.audit-logs') }}" class="btn btn-sm btn-light rounded-3 fw-bold text-dark">Full Audit</a>
-            </div>
-
-            <div class="card-body p-0">
-                <div class="list-group list-group-flush">
-                    @forelse ($recentActivities as $activity)
-                    <div class="list-group-item px-4 py-2.5 d-flex justify-content-between align-items-center">
-                        <div>
-                            <div class="fw-bold text-dark small" style="font-size: 12px;">
-                                <i class="bi bi-dot fs-5 align-middle" style="color: #00BFA6;"></i>
-                                {{ str_replace('_', ' ', $activity->action) }}
-                            </div>
-                            <div class="text-muted ps-3" style="font-size: 11px;">{{ Str::limit($activity->details, 80) }}</div>
-                        </div>
-                        <div class="text-end">
-                            <span class="badge bg-light text-secondary border px-2 py-0.5 rounded-pill" style="font-size: 10px;">{{ $activity->category }}</span>
-                            <div class="text-muted mt-1" style="font-size: 10px;">{{ $activity->created_at->diffForHumans() }}</div>
-                        </div>
-                    </div>
-                    @empty
-                    <div class="text-center py-4 text-muted">No audit logs recorded yet.</div>
-                    @endforelse
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- ==========================================================================
-     MODAL: QUICK EMERGENCY REGULATORY RECALL
-     ========================================================================== -->
-<div class="modal fade" id="quickRecallModal" tabindex="-1" aria-labelledby="quickRecallLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4 border-0 shadow-lg">
-            <div class="modal-header border-0 bg-danger text-white rounded-top-4">
-                <h5 class="modal-title fw-bold" id="quickRecallLabel">
-                    <i class="bi bi-exclamation-triangle-fill me-1"></i> Issue Regulatory Product Recall
-                </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <form method="POST" action="{{ route('admin.batches.recall', 1) }}" id="modalRecallForm">
-                @csrf
-                <div class="modal-body p-4">
-                    <p class="text-muted small">
-                        Issuing a recall immediately marks the lot as <strong>RECALLED</strong> in the national QR verification ledger, locks downstream distributor dispensing, and alerts all registered pharmacies.
+        {{-- HERO --}}
+        <div class="hero">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <span class="eyebrow"><i class="bi bi-shield-check"></i> Authority Central Command</span>
+                    <h1>Welcome back, {{ Auth::user()->first_name }}</h1>
+                    <p>Real-time national pharmaceutical surveillance. Monitor manufacturing output, verify licensed
+                        distributors, inspect suspicious QR scans, track supply-chain custody and issue regulatory recalls.
                     </p>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small text-dark">Target Batch</label>
-                        <select class="form-select rounded-3 small" onchange="document.getElementById('modalRecallForm').action = '/admin/batches/' + this.value + '/recall'">
-                            @foreach ($recentBatches as $rb)
-                                <option value="{{ $rb->id }}">{{ $rb->batch_number }} — {{ $rb->product->product_name ?? 'Medicine' }} ({{ $rb->manufacturer->name ?? 'Mfg' }})</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small text-dark">Reason for Regulatory Recall *</label>
-                        <textarea name="recall_reason" class="form-control rounded-3 small" rows="3" placeholder="Specify failure reason (e.g. Temperature breach, particulate contamination, packaging defect)" required></textarea>
+                    <div>
+                        <span class="hero-status"><i class="dot"></i> Blockchain <strong>Sync Active
+                                #849,201</strong></span>
+                        <span class="hero-status"><i class="bi bi-shield-check text-success"></i> Network
+                            <strong>Operational</strong></span>
+                        <span class="hero-status"><i class="bi bi-clock"></i> Surveillance <strong>24/7</strong></span>
                     </div>
                 </div>
-                <div class="modal-footer border-0 p-4 pt-0">
-                    <button type="button" class="btn btn-light rounded-3 px-3 fw-semibold" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-danger rounded-3 px-4 fw-bold">
-                        <i class="bi bi-megaphone-fill me-1"></i> Broadcast Recall Notice
-                    </button>
+                <div class="col-lg-4">
+                    <div class="hero-actions">
+                        <button class="hero-btn" data-bs-toggle="modal" data-bs-target="#quickRecallModal">
+                            <i class="bi bi-exclamation-triangle-fill text-warning"></i> Emergency Recall
+                        </button>
+                        <a href="{{ route('admin.audit-logs') }}" class="hero-btn">
+                            <i class="bi bi-journal-check"></i> Audit Log
+                        </a>
+                    </div>
                 </div>
-            </form>
+            </div>
         </div>
-    </div>
-</div>
 
+        {{-- KPI --}}
+        <div class="section">
+            <h6>National Network Overview</h6><span></span>
+        </div>
+
+        @php
+            $cards = [
+                ['Manufacturers', $totalManufacturers, 'bi-building', 'Pharma Production Hubs', 'admin.manufacturers', 'blue'],
+                ['Distributors', $totalDistributors, 'bi-truck-front-fill', 'Wholesale & Cold-Chain', 'admin.distributors', 'teal'],
+                ['Pharmacies', $totalPharmacies, 'bi-bag-plus-fill', 'Community & Clinical', 'admin.pharmacies', 'purple'],
+                ['Pending Registrations', $pendingRegistrations, 'bi-hourglass-split', 'Requires Regulatory Review', 'admin.users', 'warning'],
+                ['Verified Entities', $verifiedOrganizations, 'bi-patch-check-fill', 'WHO-GMP Certified Entities', null, 'success'],
+                ['Suspended Entities', $suspendedOrganizations, 'bi-slash-circle-fill', 'License Revoked / On Hold', null, 'danger'],
+                ['Registered Products', $totalProducts, 'bi-capsule-pill', 'Approved Formulations', null, 'blue'],
+                ['Total Batches', $totalBatches, 'bi-boxes', 'Serialized Production Lots', 'admin.batches', 'teal'],
+                ['Active Shipments', $activeShipments, 'bi-geo-alt-fill', 'Live Freight Telemetry', 'admin.shipments', 'teal'],
+                ['Recalled Batches', $recalledBatches, 'bi-exclamation-triangle-fill', 'Active Regulatory Recalls', 'admin.batches', 'danger'],
+                ['Expired Batches', $expiredBatches, 'bi-clock-history', 'Past Shelf-Life Limits', null, 'warning'],
+                ['Fake / Counterfeits', $suspiciousVerifications, 'bi-shield-x', 'Counterfeit Scan Alerts', 'admin.verifications', 'danger']
+            ];
+        @endphp
+
+        <div class="kpis">
+            @foreach($cards as $c)
+                <div class="kpi">
+                    <div class="kpi-top">
+                        <div><label>{{ $c[0] }}</label>
+                            <h3>{{ $c[1] }}</h3>
+                        </div>
+                        <div class="icon {{ $c[5] }}"
+                            style="color:var(--{{ $c[5] === 'teal' ? 'teal' : ($c[5] === 'purple' ? 'purple' : ($c[5] === 'danger' ? 'red' : ($c[5] === 'warning' ? 'yellow' : ($c[5] === 'success' ? 'green' : 'blue')))) }});background:#f5f8fc">
+                            <i class="bi {{ $c[2] }}"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-foot">
+                        <small>{{ $c[3] }}</small>
+                        @if($c[4])
+                            <a
+                                href="{{ route($c[4], $c[4] == 'admin.users' ? ['status' => 'pending'] : ($c[0] == 'Recalled Batches' ? ['status' => 'recalled'] : [])) }}"><i
+                                    class="bi bi-arrow-up-right"></i></a>
+                        @endif
+                    </div>
+                </div>
+            @endforeach
+        </div>
+
+        {{-- RISK --}}
+        <div class="section">
+            <h6>Regulatory Risk Overview</h6><span></span>
+        </div>
+
+        <div class="risks mb-4">
+            <div class="risk">
+                <div class="icon danger"><i class="bi bi-shield-exclamation"></i></div>
+                <div><strong>{{ $suspiciousVerifications }}</strong><small>Counterfeit verification alerts</small></div>
+            </div>
+            <div class="risk">
+                <div class="icon warning"><i class="bi bi-hourglass-split"></i></div>
+                <div><strong>{{ $pendingRegistrations }}</strong><small>Applications pending review</small></div>
+            </div>
+            <div class="risk">
+                <div class="icon danger"><i class="bi bi-megaphone-fill"></i></div>
+                <div><strong>{{ $recalledBatches }}</strong><small>Production lots under recall</small></div>
+            </div>
+            <div class="risk">
+                <div class="icon warning"><i class="bi bi-clock-history"></i></div>
+                <div><strong>{{ $expiredBatches }}</strong><small>Batches beyond shelf-life</small></div>
+            </div>
+        </div>
+
+        {{-- APPROVALS --}}
+        <div class="panel mb-4">
+            <div class="panel-head">
+                <div class="panel-title">
+                    <div class="icon warning"><i class="bi bi-person-check-fill"></i></div>
+                    <div>
+                        <h6>Pending Organization Applications</h6><small>Verify licenses and issue authorization
+                            credentials.</small>
+                    </div>
+                </div>
+                <span class="badge warning">{{ $pendingUsers->count() }} Waiting</span>
+            </div>
+
+            <div class="table-wrap">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Applicant</th>
+                            <th>Role</th>
+                            <th>License</th>
+                            <th>Contact</th>
+                            <th>Status</th>
+                            <th>Submitted</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($pendingUsers as $user)
+                            <tr>
+                                <td>
+                                    <div class="entity">
+                                        <div class="avatar">{{ strtoupper(substr($user->name, 0, 1)) }}</div>
+                                        <div><strong>{{ $user->name }}</strong><small>{{ $user->organization_name }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if($user->role === 'manufacturer' || $user->manufacturerProfile)
+                                        <span class="badge blue">Manufacturer</span>
+                                    @elseif($user->role === 'pharmacy' || ($user->distributorProfile && $user->distributorProfile->organization_type === 'pharmacy'))
+                                        <span class="badge purple">Pharmacy</span>
+                                    @elseif($user->role === 'distributor' || $user->role === 'distributor_pharmacy')
+                                        <span class="badge teal">Distributor</span>
+                                    @else
+                                        <span class="badge blue">{{ ucfirst(str_replace('_', ' ', $user->role)) }}</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    <span class="code">
+                                        {{ $user->manufacturerProfile->license_number ?? $user->distributorProfile->license_number ?? 'Standard' }}
+                                    </span>
+                                </td>
+                                <td>{{ $user->email }}<br><small class="text-muted">{{ $user->phone ?? 'N/A' }}</small></td>
+                                <td><span class="badge warning"><i class="bi bi-clock"></i> Pending</span></td>
+                                <td>{{ $user->created_at->format('M d, Y H:i') }}</td>
+                                <td>
+                                    <div class="actions">
+                                        <form method="POST" action="{{ route('admin.users.approve', $user->id) }}">
+                                            @csrf
+                                            <button class="action approve"><i class="bi bi-check-lg"></i> Approve</button>
+                                        </form>
+                                        <form method="POST" action="{{ route('admin.users.reject', $user->id) }}">
+                                            @csrf
+                                            <button class="action reject"
+                                                onclick="return confirm('Are you sure you want to reject this application?')"><i
+                                                    class="bi bi-x-lg"></i> Reject</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7">
+                                    <div class="empty"><i class="bi bi-check-circle-fill"></i>No pending applications. All
+                                        registrations are verified.</div>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {{-- LIVE FEEDS --}}
+        <div class="section">
+            <h6>Live Surveillance Network</h6><span></span>
+        </div>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-lg-6">
+                <div class="panel">
+                    <div class="panel-head">
+                        <div class="panel-title">
+                            <div class="icon danger"><i class="bi bi-qr-code-scan"></i></div>
+                            <div>
+                                <h6>Counterfeit QR Scan Alerts</h6><small>High-risk field verification alerts.</small>
+                            </div>
+                        </div>
+                        <a href="{{ route('admin.verifications') }}" class="panel-btn">View All</a>
+                    </div>
+
+                    @forelse($suspiciousLogs as $log)
+                        <div class="feed-item">
+                            <div class="feed-main">
+                                <div class="feed-icon danger"><i class="bi bi-qr-code-scan"></i></div>
+                                <div>
+                                    <div class="feed-title">{{ $log->product_name ?? 'Pharmaceutical Item' }}</div>
+                                    <div class="feed-meta">Serial: <code>{{ $log->serial_number }}</code> ·
+                                        {{ $log->location_city ?? 'Unknown' }}</div>
+                                    <div class="feed-alert"><i class="bi bi-exclamation-circle-fill"></i>
+                                        {{ $log->alert_message }}</div>
+                                </div>
+                            </div>
+                            <div class="feed-side">
+                                <span class="badge danger">Risk {{ $log->risk_score }}%</span>
+                                <form method="POST" action="{{ route('admin.verifications.resolve', $log->id) }}" class="mt-2">
+                                    @csrf<button class="action reject">Resolve</button></form>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="empty"><i class="bi bi-shield-check"></i>No active counterfeit threats detected.</div>
+                    @endforelse
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="panel">
+                    <div class="panel-head">
+                        <div class="panel-title">
+                            <div class="icon teal"><i class="bi bi-truck"></i></div>
+                            <div>
+                                <h6>Live Supply Chain Shipments</h6><small>Real-time freight custody transfers.</small>
+                            </div>
+                        </div>
+                        <a href="{{ route('admin.shipments') }}" class="panel-btn">View All</a>
+                    </div>
+
+                    @forelse($activeShipmentsList as $shipment)
+                        <div class="feed-item">
+                            <div class="feed-main">
+                                <div class="feed-icon teal"><i class="bi bi-box-arrow-up-right"></i></div>
+                                <div>
+                                    <div class="feed-title">{{ $shipment->product_name }}
+                                        ({{ number_format($shipment->quantity) }} units)</div>
+                                    <div class="feed-meta">Tracking: <code>{{ $shipment->tracking_number }}</code> · To:
+                                        {{ $shipment->receiver_name }}</div>
+                                    <div class="feed-meta">{{ $shipment->origin_address }} →
+                                        {{ $shipment->destination_address }}</div>
+                                </div>
+                            </div>
+                            <div class="feed-side">
+                                <span class="badge {{ $shipment->temperature_alert ? 'danger' : 'blue' }}">
+                                    {{ $shipment->temperature_alert ? 'Temp Alert' : 'In Transit' }}
+                                </span>
+                                <small>ETA:
+                                    {{ $shipment->estimated_delivery ? $shipment->estimated_delivery->format('M d') : 'Pending' }}</small>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="empty"><i class="bi bi-truck"></i>No active shipments in transit.</div>
+                    @endforelse
+                </div>
+            </div>
+
+        </div>
+
+        {{-- AUDIT --}}
+        <div class="section">
+            <h6>Regulatory Audit Intelligence</h6><span></span>
+        </div>
+
+        <div class="panel mb-4">
+            <div class="panel-head">
+                <div class="panel-title">
+                    <div class="icon teal"><i class="bi bi-journal-check"></i></div>
+                    <div>
+                        <h6>Regulatory Audit Trail</h6><small>Latest 10 administrative and supply-chain events.</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <a href="{{ route('admin.audit-logs') }}" class="panel-btn">Full Audit Log</a>
+                </div>
+            </div>
+
+            @forelse($recentActivities->take(10) as $activity)
+                <div class="audit-item">
+                    <div>
+                        <div class="audit-title"><i class="bi bi-dot"></i>{{ str_replace('_', ' ', $activity->action) }}</div>
+                        <div class="audit-details">{{ Str::limit($activity->formatted_details, 120) }}</div>
+                    </div>
+                    <div class="audit-side">
+                        <span class="badge blue">{{ $activity->category }}</span>
+                        <small>{{ $activity->created_at->diffForHumans() }}</small>
+                    </div>
+                </div>
+            @empty
+                <div class="empty"><i class="bi bi-journal-x"></i>No audit logs recorded yet.</div>
+            @endforelse
+        </div>
+
+        {{-- RECALL MODAL --}}
+        <div class="modal fade" id="quickRecallModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="bi bi-exclamation-triangle-fill me-1"></i> Issue Regulatory
+                            Product Recall</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <form method="POST" action="{{ route('admin.batches.recall', 1) }}" id="modalRecallForm">
+                        @csrf
+                        <div class="modal-body">
+                            <p class="text-muted small">Issuing a recall marks the lot as <strong>RECALLED</strong>, locks
+                                downstream dispensing and alerts registered pharmacies.</p>
+
+                            <label class="form-label">Target Batch</label>
+                            <select class="form-select mb-3"
+                                onchange="document.getElementById('modalRecallForm').action='/admin/batches/'+this.value+'/recall'">
+                                @foreach($recentBatches as $batch)
+                                    <option value="{{ $batch->id }}">{{ $batch->batch_number }} —
+                                        {{ $batch->product->product_name ?? 'Medicine' }}
+                                        ({{ $batch->manufacturer->name ?? 'Mfg' }})</option>
+                                @endforeach
+                            </select>
+
+                            <label class="form-label">Reason for Regulatory Recall *</label>
+                            <textarea name="recall_reason" class="form-control" rows="4" required
+                                placeholder="Specify failure reason..."></textarea>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-danger btn-sm fw-bold"><i
+                                    class="bi bi-megaphone-fill me-1"></i> Broadcast Recall</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
 @endsection

@@ -1086,7 +1086,7 @@ class AdminDashboardController extends Controller
                 fputcsv($file, ['ID', 'User', 'Action', 'Category', 'Entity Type', 'Entity ID', 'Details', 'IP Address', 'Created At']);
                 $logs = AuditLog::with('user')->get();
                 foreach ($logs as $a) {
-                    fputcsv($file, [$a->id, $a->user->name ?? 'System', $a->action, $a->category, $a->entity_type, $a->entity_id, $a->details, $a->ip_address, $a->created_at]);
+                    fputcsv($file, [$a->id, $a->user->name ?? 'System', $a->action, $a->category, $a->entity_type, $a->entity_id, $a->formatted_details, $a->ip_address, $a->created_at]);
                 }
             }
 

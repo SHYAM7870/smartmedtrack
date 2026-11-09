@@ -351,7 +351,7 @@
                     <td class="ps-4 font-monospace text-muted">{{ $act->created_at->format('Y-m-d H:i:s') }}</td>
                     <td><span class="badge bg-light text-dark border font-monospace">{{ $act->action }}</span></td>
                     <td><span class="badge bg-primary-subtle text-primary">{{ $act->category }}</span></td>
-                    <td><div class="text-dark">{{ $act->details }}</div></td>
+                    <td><div class="text-dark">{{ $act->formatted_details }}</div></td>
                     <td class="pe-4 font-monospace text-muted">{{ $act->ip_address ?? '127.0.0.1' }}</td>
                 </tr>
                 @empty

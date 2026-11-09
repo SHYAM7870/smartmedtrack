@@ -44,11 +44,11 @@
                     <img src="{{ asset('storage/' . Auth::user()->profile_image) }}" alt="Avatar" class="rounded-3 object-fit-cover" style="width: 42px; height: 42px; border: 2px solid #00BFA6; box-shadow: 0 0 12px rgba(0, 191, 166, 0.3);">
                 @else
                     <div style="width: 42px; height: 42px; background: linear-gradient(135deg, #00BFA6 0%, #008f7a 100%); color: #050E1E; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 800; box-shadow: 0 4px 14px rgba(0, 191, 166, 0.35);">
-                        {{ Auth::check() ? strtoupper(substr(Auth::user()->name, 0, 1)) : 'U' }}
+                        {{ Auth::check() ? strtoupper(substr(Auth::user()->first_name, 0, 1)) : 'U' }}
                     </div>
                 @endif
                 <div class="text-start d-none d-sm-block">
-                    <div class="fw-bold text-dark small" style="line-height: 1.25;">{{ Auth::check() ? Auth::user()->name : 'Guest User' }}</div>
+                    <div class="fw-bold text-dark small" style="line-height: 1.25;">{{ Auth::check() ? Auth::user()->first_name : 'Guest User' }}</div>
                     <small class="text-muted fw-semibold" style="font-size: 10px;">
                         @if (Auth::check())
                             @if (Auth::user()->role === 'admin')
@@ -68,7 +68,7 @@
                 @if (Auth::check())
                 <li>
                     <div class="px-3 py-2.5 bg-light rounded-3 mb-1">
-                        <span class="d-block fw-bold small text-dark">{{ Auth::user()->name }}</span>
+                        <span class="d-block fw-bold small text-dark">{{ Auth::user()->first_name }}</span>
                         <span class="d-block text-muted" style="font-size: 11px;">{{ Auth::user()->email }}</span>
                     </div>
                 </li>

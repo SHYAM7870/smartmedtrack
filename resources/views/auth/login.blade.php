@@ -734,6 +734,18 @@ html, body {
     color: var(--smt-teal);
 }
 
+.smt-form-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+@media (max-width: 520px) {
+    .smt-form-grid-2 {
+        grid-template-columns: 1fr;
+    }
+}
+
 .smt-inline-error {
     font-size: 0.74rem;
     color: #ef4444;
@@ -1128,6 +1140,48 @@ html, body {
                     <!-- Dynamic Hidden Role Input -->
                     <input type="hidden" name="role" id="roleInput" value="{{ old('role', 'manufacturer') }}">
 
+                    <!-- First Name and Last Name Fields -->
+                    <div class="smt-form-grid-2">
+                        <div class="smt-form-group">
+                            <label class="smt-label" for="first_name">First Name</label>
+                            <div class="smt-input-box">
+                                <i class="bi bi-person smt-input-icon"></i>
+                                <input type="text" 
+                                       name="first_name" 
+                                       id="first_name" 
+                                       class="smt-input-control @error('first_name') is-invalid @enderror" 
+                                       placeholder="e.g. Alexander" 
+                                       value="{{ old('first_name') }}" 
+                                       required 
+                                       autofocus>
+                            </div>
+                            @error('first_name')
+                                <div class="smt-inline-error">
+                                    <i class="bi bi-exclamation-circle"></i> {{ $message }}
+                                </div>
+                            @enderror
+                        </div>
+
+                        <div class="smt-form-group">
+                            <label class="smt-label" for="last_name">Last Name</label>
+                            <div class="smt-input-box">
+                                <i class="bi bi-person smt-input-icon"></i>
+                                <input type="text" 
+                                       name="last_name" 
+                                       id="last_name" 
+                                       class="smt-input-control @error('last_name') is-invalid @enderror" 
+                                       placeholder="e.g. Fleming" 
+                                       value="{{ old('last_name') }}" 
+                                       required>
+                            </div>
+                            @error('last_name')
+                                <div class="smt-inline-error">
+                                    <i class="bi bi-exclamation-circle"></i> {{ $message }}
+                                </div>
+                            @enderror
+                        </div>
+                    </div>
+
                     <!-- Email Field -->
                     <div class="smt-form-group">
                         <label class="smt-label" for="email">Email Address</label>
@@ -1139,8 +1193,7 @@ html, body {
                                    class="smt-input-control @error('email') is-invalid @enderror" 
                                    placeholder="you@organization.com" 
                                    value="{{ old('email') }}" 
-                                   required 
-                                   autofocus>
+                                   required>
                         </div>
                         @error('email')
                             <div class="smt-inline-error">
@@ -1223,10 +1276,12 @@ function togglePasswordVisibility() {
 
 // Form Submission & Animated Loading State
 document.getElementById('smtAuthForm').addEventListener('submit', function(e) {
+    const firstName = document.getElementById('first_name') ? document.getElementById('first_name').value.trim() : '';
+    const lastName = document.getElementById('last_name') ? document.getElementById('last_name').value.trim() : '';
     const email = document.getElementById('email').value.trim();
     const password = document.getElementById('password').value;
 
-    if (!email || !password) {
+    if (!firstName || !lastName || !email || !password) {
         return; // Let native/server validation run
     }
 

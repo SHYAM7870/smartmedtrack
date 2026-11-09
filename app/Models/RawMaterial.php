@@ -27,6 +27,7 @@ class RawMaterial extends Model
         'quantity_received',
         'quantity_available',
         'quantity_consumed',
+        'quantity_reserved',
         'unit',
         'storage_location',
         'storage_conditions',
@@ -44,6 +45,11 @@ class RawMaterial extends Model
     ];
 
     public function manufacturer()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
     }
@@ -70,5 +76,25 @@ class RawMaterial extends Model
     public function getIsExpiredAttribute(): bool
     {
         return $this->days_to_expiry < 0;
+    }
+
+    public function planItems()
+    {
+        return $this->hasMany(ProductionPlanItem::class, 'raw_material_id');
+    }
+
+    public function recordItems()
+    {
+        return $this->hasMany(ProductionRecordItem::class, 'raw_material_id');
+    }
+
+    public function reservations()
+    {
+        return $this->hasMany(StockReservation::class, 'raw_material_id');
+    }
+
+    public function getFreeQuantityAttribute(): float
+    {
+        return (float) max(0, $this->quantity_available - $this->quantity_reserved);
     }
 }

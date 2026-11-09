@@ -11,6 +11,8 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $fillable = [
+        'first_name',
+        'last_name',
         'name',
         'email',
         'profile_image',
@@ -19,6 +21,52 @@ class User extends Authenticatable
         'role',
         'status',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function ($user) {
+            if (!empty($user->first_name) || !empty($user->last_name)) {
+                $user->name = trim(($user->first_name ?? '') . ' ' . ($user->last_name ?? ''));
+            }
+        });
+    }
+
+    public function getFirstNameAttribute($value): string
+    {
+        if (!empty($value)) {
+            return $value;
+        }
+
+        if (!empty($this->attributes['name'])) {
+            $parts = preg_split('/\s+/', trim($this->attributes['name']));
+            return $parts[0] ?? '';
+        }
+
+        return '';
+    }
+
+    public function getLastNameAttribute($value): ?string
+    {
+        if (!empty($value)) {
+            return $value;
+        }
+
+        if (!empty($this->attributes['name'])) {
+            $parts = explode(' ', trim($this->attributes['name']), 2);
+            return $parts[1] ?? '';
+        }
+
+        return '';
+    }
+
+    public function getNameAttribute($value): string
+    {
+        if (!empty($this->attributes['first_name']) || !empty($this->attributes['last_name'])) {
+            return trim(($this->attributes['first_name'] ?? '') . ' ' . ($this->attributes['last_name'] ?? ''));
+        }
+
+        return $value ?? '';
+    }
 
     protected $hidden = [
         'password',
@@ -43,6 +91,21 @@ class User extends Authenticatable
     public function products()
     {
         return $this->hasMany(Product::class, 'user_id');
+    }
+
+    public function rawMaterials()
+    {
+        return $this->hasMany(RawMaterial::class, 'user_id');
+    }
+
+    public function productionPlans()
+    {
+        return $this->hasMany(ProductionPlan::class, 'user_id');
+    }
+
+    public function productionRecords()
+    {
+        return $this->hasMany(ProductionRecord::class, 'user_id');
     }
 
     public function getOrganizationNameAttribute(): string

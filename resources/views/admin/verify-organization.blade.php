@@ -636,7 +636,7 @@
                     <div class="flex-grow-1">
                         <div style="font-size:0.82rem;font-weight:700;color:#e8f0fe;">{{ $log->action }}</div>
                         @if($log->details)
-                        <div style="font-size:0.78rem;color:rgba(255,255,255,0.5);">{{ $log->details }}</div>
+                        <div style="font-size:0.78rem;color:rgba(255,255,255,0.5);">{{ $log->formatted_details }}</div>
                         @endif
                         <div style="font-size:0.72rem;color:rgba(255,255,255,0.3);margin-top:2px;">
                             {{ $log->created_at->format('d M Y, H:i') }}

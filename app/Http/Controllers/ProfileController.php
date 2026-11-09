@@ -19,7 +19,8 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'first_name' => ['required', 'string', 'max:120'],
+            'last_name' => ['required', 'string', 'max:120'],
             'phone' => ['required', 'string', 'max:20'],
             'profile_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
             'address' => ['nullable', 'string'],
@@ -27,13 +28,17 @@ class ProfileController extends Controller
             'state' => ['nullable', 'string', 'max:100'],
             'pin_code' => ['nullable', 'string', 'max:20'],
         ], [
+            'first_name.required' => 'First name is required.',
+            'last_name.required' => 'Last name is required.',
             'profile_image.image' => 'The uploaded file must be an image.',
             'profile_image.mimes' => 'Supported formats are JPEG, PNG, JPG, GIF, and WEBP.',
             'profile_image.max' => 'Profile picture size cannot exceed 2MB.',
         ]);
 
         $userData = [
-            'name' => $validated['name'],
+            'first_name' => $validated['first_name'],
+            'last_name' => $validated['last_name'],
+            'name' => trim($validated['first_name'] . ' ' . $validated['last_name']),
             'phone' => $validated['phone'],
         ];
 

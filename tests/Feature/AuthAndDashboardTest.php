@@ -28,7 +28,8 @@ class AuthAndDashboardTest extends TestCase
     {
         $response = $this->post('/register', [
             'role' => 'manufacturer',
-            'name' => 'Apex Pharma Test',
+            'first_name' => 'Apex',
+            'last_name' => 'Pharma',
             'email' => 'apex@pharma.test',
             'phone' => '+1555000111',
             'password' => 'Secret123!',
@@ -47,6 +48,8 @@ class AuthAndDashboardTest extends TestCase
         $response->assertSessionHas('success_message');
 
         $this->assertDatabaseHas('users', [
+            'first_name' => 'Apex',
+            'last_name' => 'Pharma',
             'email' => 'apex@pharma.test',
             'role' => 'manufacturer',
             'status' => 'pending',
@@ -61,7 +64,8 @@ class AuthAndDashboardTest extends TestCase
     public function test_pending_user_cannot_login(): void
     {
         $user = User::create([
-            'name' => 'Pending Manufacturer',
+            'first_name' => 'Pending',
+            'last_name' => 'Manufacturer',
             'email' => 'pending@mfg.test',
             'phone' => '+1555000222',
             'password' => 'Secret123!',
@@ -71,6 +75,8 @@ class AuthAndDashboardTest extends TestCase
 
         $response = $this->post('/login', [
             'role' => 'manufacturer',
+            'first_name' => 'Pending',
+            'last_name' => 'Manufacturer',
             'email' => 'pending@mfg.test',
             'password' => 'Secret123!',
         ]);
@@ -82,7 +88,8 @@ class AuthAndDashboardTest extends TestCase
     public function test_role_mismatch_prevents_login(): void
     {
         $user = User::create([
-            'name' => 'Approved Manufacturer',
+            'first_name' => 'Approved',
+            'last_name' => 'Manufacturer',
             'email' => 'mfg@test.com',
             'phone' => '+1555000333',
             'password' => 'Secret123!',
@@ -93,6 +100,8 @@ class AuthAndDashboardTest extends TestCase
         // Select Admin role instead of Manufacturer
         $response = $this->post('/login', [
             'role' => 'admin',
+            'first_name' => 'Approved',
+            'last_name' => 'Manufacturer',
             'email' => 'mfg@test.com',
             'password' => 'Secret123!',
         ]);
@@ -104,7 +113,8 @@ class AuthAndDashboardTest extends TestCase
     public function test_approved_admin_can_login_and_access_admin_dashboard(): void
     {
         $admin = User::create([
-            'name' => 'System Admin',
+            'first_name' => 'System',
+            'last_name' => 'Admin',
             'email' => 'admin@smartmedtrack.test',
             'phone' => '+1555000444',
             'password' => 'Admin@123',
@@ -114,12 +124,222 @@ class AuthAndDashboardTest extends TestCase
 
         $response = $this->post('/login', [
             'role' => 'admin',
+            'first_name' => 'System',
+            'last_name' => 'Admin',
             'email' => 'admin@smartmedtrack.test',
             'password' => 'Admin@123',
         ]);
 
         $response->assertRedirect('/admin/dashboard');
         $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_approved_manufacturer_can_login_and_access_manufacturer_dashboard(): void
+    {
+        $mfg = User::create([
+            'first_name' => 'Apex',
+            'last_name' => 'Manufacturer',
+            'email' => 'mfg_login@pharma.test',
+            'phone' => '+1555000777',
+            'password' => 'Secret123!',
+            'role' => 'manufacturer',
+            'status' => 'approved',
+        ]);
+
+        $response = $this->post('/login', [
+            'role' => 'manufacturer',
+            'first_name' => 'Apex',
+            'last_name' => 'Manufacturer',
+            'email' => 'mfg_login@pharma.test',
+            'password' => 'Secret123!',
+        ]);
+
+        $response->assertRedirect('/manufacturer/dashboard');
+        $this->assertAuthenticatedAs($mfg);
+    }
+
+    public function test_approved_distributor_can_login_with_distributor_role_and_access_distributor_dashboard(): void
+    {
+        $dist = User::create([
+            'first_name' => 'Metro',
+            'last_name' => 'Distributor',
+            'email' => 'dist_login@metro.test',
+            'phone' => '+1555000888',
+            'password' => 'Secret123!',
+            'role' => 'distributor_pharmacy',
+            'status' => 'approved',
+        ]);
+
+        // Form allows selecting 'distributor' which normalizes to 'distributor_pharmacy'
+        $response = $this->post('/login', [
+            'role' => 'distributor',
+            'first_name' => 'Metro',
+            'last_name' => 'Distributor',
+            'email' => 'dist_login@metro.test',
+            'password' => 'Secret123!',
+        ]);
+
+        $response->assertRedirect('/distributor/dashboard');
+        $this->assertAuthenticatedAs($dist);
+    }
+
+    public function test_approved_distributor_can_login_with_distributor_pharmacy_role(): void
+    {
+        $dist = User::create([
+            'first_name' => 'Direct',
+            'last_name' => 'Logistics',
+            'email' => 'direct@logistics.test',
+            'phone' => '+1555000999',
+            'password' => 'Secret123!',
+            'role' => 'distributor_pharmacy',
+            'status' => 'approved',
+        ]);
+
+        $response = $this->post('/login', [
+            'role' => 'distributor_pharmacy',
+            'first_name' => 'Direct',
+            'last_name' => 'Logistics',
+            'email' => 'direct@logistics.test',
+            'password' => 'Secret123!',
+        ]);
+
+        $response->assertRedirect('/distributor/dashboard');
+        $this->assertAuthenticatedAs($dist);
+    }
+
+    public function test_distributor_registration_creates_pending_account(): void
+    {
+        $response = $this->post('/register', [
+            'role' => 'distributor',
+            'first_name' => 'Global',
+            'last_name' => 'Logistics',
+            'email' => 'global@logistics.test',
+            'phone' => '+1555111222',
+            'password' => 'Secret123!',
+            'password_confirmation' => 'Secret123!',
+            'terms' => '1',
+            'organization_name' => 'Global Pharma Distribution Corp',
+            'license_number' => 'DIST-REG-8822',
+            'address' => '500 Depot Way',
+            'city' => 'Atlanta',
+            'state' => 'GA',
+            'pin_code' => '30301',
+        ]);
+
+        $response->assertRedirect('/login');
+        $response->assertSessionHas('success_message');
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'global@logistics.test',
+            'role' => 'distributor_pharmacy',
+            'status' => 'pending',
+        ]);
+
+        $this->assertDatabaseHas('distributor_profiles', [
+            'organization_name' => 'Global Pharma Distribution Corp',
+            'organization_type' => 'distributor',
+            'license_number' => 'DIST-REG-8822',
+        ]);
+    }
+
+    public function test_admin_public_registration_is_blocked(): void
+    {
+        $response = $this->post('/register', [
+            'role' => 'admin',
+            'first_name' => 'Fake',
+            'last_name' => 'Admin',
+            'email' => 'fake_admin@test.com',
+            'phone' => '+1555333444',
+            'password' => 'Secret123!',
+            'password_confirmation' => 'Secret123!',
+            'terms' => '1',
+        ]);
+
+        $response->assertSessionHasErrors('role');
+        $this->assertDatabaseMissing('users', ['email' => 'fake_admin@test.com']);
+    }
+
+    public function test_suspended_or_rejected_user_cannot_login(): void
+    {
+        $suspended = User::create([
+            'first_name' => 'Suspended',
+            'last_name' => 'Distributor',
+            'email' => 'suspended@dist.test',
+            'password' => 'Secret123!',
+            'role' => 'distributor_pharmacy',
+            'status' => 'suspended',
+        ]);
+
+        $response1 = $this->post('/login', [
+            'role' => 'distributor',
+            'first_name' => 'Suspended',
+            'last_name' => 'Distributor',
+            'email' => 'suspended@dist.test',
+            'password' => 'Secret123!',
+        ]);
+        $response1->assertSessionHasErrors('login_error');
+        $this->assertGuest();
+
+        $rejected = User::create([
+            'first_name' => 'Rejected',
+            'last_name' => 'Mfg',
+            'email' => 'rejected@mfg.test',
+            'password' => 'Secret123!',
+            'role' => 'manufacturer',
+            'status' => 'rejected',
+        ]);
+
+        $response2 = $this->post('/login', [
+            'role' => 'manufacturer',
+            'first_name' => 'Rejected',
+            'last_name' => 'Mfg',
+            'email' => 'rejected@mfg.test',
+            'password' => 'Secret123!',
+        ]);
+        $response2->assertSessionHasErrors('login_error');
+        $this->assertGuest();
+    }
+
+    public function test_cross_role_access_restriction_matrix(): void
+    {
+        $dist = User::create([
+            'first_name' => 'Dist',
+            'last_name' => 'User',
+            'email' => 'dist_matrix@test.com',
+            'password' => 'Secret123!',
+            'role' => 'distributor_pharmacy',
+            'status' => 'approved',
+        ]);
+
+        $mfg = User::create([
+            'first_name' => 'Mfg',
+            'last_name' => 'User',
+            'email' => 'mfg_matrix@test.com',
+            'password' => 'Secret123!',
+            'role' => 'manufacturer',
+            'status' => 'approved',
+        ]);
+
+        $admin = User::create([
+            'first_name' => 'Admin',
+            'last_name' => 'User',
+            'email' => 'admin_matrix@test.com',
+            'password' => 'Secret123!',
+            'role' => 'admin',
+            'status' => 'approved',
+        ]);
+
+        // Distributor cannot access admin or manufacturer dashboards
+        $this->actingAs($dist)->get('/admin/dashboard')->assertStatus(403);
+        $this->actingAs($dist)->get('/manufacturer/dashboard')->assertStatus(403);
+
+        // Manufacturer cannot access distributor or admin dashboards
+        $this->actingAs($mfg)->get('/distributor/dashboard')->assertStatus(403);
+        $this->actingAs($mfg)->get('/admin/dashboard')->assertStatus(403);
+
+        // Admin cannot access manufacturer or distributor dashboards
+        $this->actingAs($admin)->get('/manufacturer/dashboard')->assertStatus(403);
+        $this->actingAs($admin)->get('/distributor/dashboard')->assertStatus(403);
     }
 
     public function test_manufacturer_cannot_access_admin_dashboard(): void
@@ -273,6 +493,8 @@ class AuthAndDashboardTest extends TestCase
         // Verify login works with new password
         $loginResponse = $this->post('/login', [
             'role' => 'manufacturer',
+            'first_name' => $user->first_name,
+            'last_name' => $user->last_name,
             'email' => 'reset_user@test.com',
             'password' => 'NewStrongPassword123!',
         ]);

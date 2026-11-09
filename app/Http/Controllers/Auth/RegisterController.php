@@ -50,7 +50,8 @@ class RegisterController extends Controller
         // Account & password validation
         $commonRules = [
             'role' => ['required', 'string'],
-            'name' => ['required', 'string', 'max:255'],
+            'first_name' => ['required', 'string', 'max:120'],
+            'last_name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'max:30'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
@@ -58,7 +59,8 @@ class RegisterController extends Controller
         ];
 
         $messages = [
-            'name.required' => 'Full Name is required.',
+            'first_name.required' => 'First Name is required.',
+            'last_name.required' => 'Last Name is required.',
             'email.required' => 'Email Address is required.',
             'email.unique' => 'This email address is already registered.',
             'password.required' => 'Password is required.',
@@ -110,7 +112,9 @@ class RegisterController extends Controller
                     $validated = $request->validate($orgRules, $messages);
 
                     $user = User::create([
-                        'name' => $validated['name'],
+                        'first_name' => $validated['first_name'],
+                        'last_name' => $validated['last_name'],
+                        'name' => trim($validated['first_name'] . ' ' . $validated['last_name']),
                         'email' => $validated['email'],
                         'phone' => $validated['phone'] ?? null,
                         'password' => $validated['password'],
@@ -160,7 +164,9 @@ class RegisterController extends Controller
                     $validated = $request->validate($orgRules, $messages);
 
                     $user = User::create([
-                        'name' => $validated['name'],
+                        'first_name' => $validated['first_name'],
+                        'last_name' => $validated['last_name'],
+                        'name' => trim($validated['first_name'] . ' ' . $validated['last_name']),
                         'email' => $validated['email'],
                         'phone' => $validated['phone'] ?? null,
                         'password' => $validated['password'],

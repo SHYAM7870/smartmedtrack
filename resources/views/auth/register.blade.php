@@ -1374,14 +1374,25 @@ html, body {
                         <!-- Account Details Fields -->
                         <div class="smt-form-grid-2">
                             <div class="smt-form-group">
-                                <label class="smt-label" for="fullName">Full Name *</label>
+                                <label class="smt-label" for="firstName">First Name *</label>
                                 <div class="smt-input-box">
                                     <i class="bi bi-person smt-input-icon"></i>
-                                    <input type="text" name="name" id="fullName" class="smt-input-control" placeholder="Enter your full name" value="{{ old('name') }}" required>
+                                    <input type="text" name="first_name" id="firstName" class="smt-input-control" placeholder="e.g. Alexander" value="{{ old('first_name') }}" required>
                                 </div>
-                                <div class="smt-inline-error" id="nameError">Full name is required.</div>
+                                <div class="smt-inline-error" id="firstNameError">First name is required.</div>
                             </div>
 
+                            <div class="smt-form-group">
+                                <label class="smt-label" for="lastName">Last Name *</label>
+                                <div class="smt-input-box">
+                                    <i class="bi bi-person smt-input-icon"></i>
+                                    <input type="text" name="last_name" id="lastName" class="smt-input-control" placeholder="e.g. Fleming" value="{{ old('last_name') }}" required>
+                                </div>
+                                <div class="smt-inline-error" id="lastNameError">Last name is required.</div>
+                            </div>
+                        </div>
+
+                        <div class="smt-form-grid-2">
                             <div class="smt-form-group">
                                 <label class="smt-label" for="emailAddr">Email Address *</label>
                                 <div class="smt-input-box">
@@ -1390,13 +1401,13 @@ html, body {
                                 </div>
                                 <div class="smt-inline-error" id="emailError">Valid email address is required.</div>
                             </div>
-                        </div>
 
-                        <div class="smt-form-group">
-                            <label class="smt-label" for="phoneNum">Phone Number</label>
-                            <div class="smt-input-box">
-                                <i class="bi bi-telephone smt-input-icon"></i>
-                                <input type="tel" name="phone" id="phoneNum" class="smt-input-control" placeholder="+1 (555) 000-0000" value="{{ old('phone') }}">
+                            <div class="smt-form-group">
+                                <label class="smt-label" for="phoneNum">Phone Number</label>
+                                <div class="smt-input-box">
+                                    <i class="bi bi-telephone smt-input-icon"></i>
+                                    <input type="tel" name="phone" id="phoneNum" class="smt-input-control" placeholder="+1 (555) 000-0000" value="{{ old('phone') }}">
+                                </div>
                             </div>
                         </div>
 
@@ -1879,18 +1890,27 @@ function validateAndGoStep2() {
     }
 
     let isValid = true;
-    const name = document.getElementById('fullName').value.trim();
+    const firstName = document.getElementById('firstName').value.trim();
+    const lastName = document.getElementById('lastName').value.trim();
     const email = document.getElementById('emailAddr').value.trim();
     const password = document.getElementById('regPassword').value;
     const confirmPassword = document.getElementById('confirmPassword').value;
     const terms = document.getElementById('termsAgree').checked;
 
-    // Name check
-    if (!name) {
-        document.getElementById('nameError').classList.add('show');
+    // First Name check
+    if (!firstName) {
+        document.getElementById('firstNameError').classList.add('show');
         isValid = false;
     } else {
-        document.getElementById('nameError').classList.remove('show');
+        document.getElementById('firstNameError').classList.remove('show');
+    }
+
+    // Last Name check
+    if (!lastName) {
+        document.getElementById('lastNameError').classList.add('show');
+        isValid = false;
+    } else {
+        document.getElementById('lastNameError').classList.remove('show');
     }
 
     // Email check
@@ -1956,7 +1976,9 @@ function validateAndGoStep3() {
 
 // Populate Step 3 & Step 4 with form values
 function populateReviewData() {
-    const name = document.getElementById('fullName').value || '-';
+    const firstName = document.getElementById('firstName').value.trim();
+    const lastName = document.getElementById('lastName').value.trim();
+    const name = `${firstName} ${lastName}`.trim() || '-';
     const email = document.getElementById('emailAddr').value || '-';
     const phone = document.getElementById('phoneNum').value || '-';
     const roleCapital = selectedRole.charAt(0).toUpperCase() + selectedRole.slice(1);

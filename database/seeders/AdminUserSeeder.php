@@ -18,7 +18,9 @@ class AdminUserSeeder extends Seeder
         User::updateOrCreate(
             ['email' => $adminEmail],
             [
-                'name' => 'Admin / Authority',
+                'first_name' => 'Admin',
+                'last_name' => 'Authority',
+                'name' => 'Admin Authority',
                 'phone' => '+1 (800) 555-0199',
                 'password' => $adminPassword,
                 'role' => 'admin',

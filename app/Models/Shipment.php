@@ -17,12 +17,20 @@ class Shipment extends Model
         'batch_id',
         'product_name',
         'quantity',
+        'carrier_name',
+        'received_quantity',
         'origin_address',
+
         'destination_address',
         'status',
+        'receiving_status',
+        'issue_type',
+        'issue_description',
         'dispatched_at',
         'estimated_delivery',
         'delivered_at',
+        'received_at',
+        'received_by',
         'temperature_alert',
     ];
 
@@ -30,6 +38,7 @@ class Shipment extends Model
         'dispatched_at' => 'datetime',
         'estimated_delivery' => 'datetime',
         'delivered_at' => 'datetime',
+        'received_at' => 'datetime',
         'temperature_alert' => 'boolean',
     ];
 
@@ -46,5 +55,10 @@ class Shipment extends Model
     public function batch()
     {
         return $this->belongsTo(ProductBatch::class, 'batch_id');
+    }
+
+    public function receivedByUser()
+    {
+        return $this->belongsTo(User::class, 'received_by');
     }
 }
