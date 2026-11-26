@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
+use App\Models\PlatformSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -11,7 +13,18 @@ class ProfileController extends Controller
     {
         $user = Auth::user()->load(['manufacturerProfile', 'distributorProfile']);
 
-        return view('profile.edit', compact('user'));
+        $authoritySettings = [];
+        if ($user->isAdmin()) {
+            $authoritySettings = [
+                'address' => PlatformSetting::where('key', 'authority_address')->value('value') ?? 'National Medicine Regulatory Authority HQ',
+                'city' => PlatformSetting::where('key', 'authority_city')->value('value') ?? 'Washington',
+                'state' => PlatformSetting::where('key', 'authority_state')->value('value') ?? 'DC',
+                'pin_code' => PlatformSetting::where('key', 'authority_pin_code')->value('value') ?? '20001',
+                'jurisdiction' => PlatformSetting::where('key', 'authority_jurisdiction')->value('value') ?? 'National Pharmaceutical Supply Chain Oversight & Track-and-Trace',
+            ];
+        }
+
+        return view('profile.edit', compact('user', 'authoritySettings'));
     }
 
     public function update(Request $request)
@@ -27,6 +40,7 @@ class ProfileController extends Controller
             'city' => ['nullable', 'string', 'max:100'],
             'state' => ['nullable', 'string', 'max:100'],
             'pin_code' => ['nullable', 'string', 'max:20'],
+            'jurisdiction' => ['nullable', 'string', 'max:255'],
         ], [
             'first_name.required' => 'First name is required.',
             'last_name.required' => 'Last name is required.',
@@ -49,14 +63,39 @@ class ProfileController extends Controller
 
         $user->update($userData);
 
-        if ($user->role === 'manufacturer' && $user->manufacturerProfile) {
+        if ($user->isAdmin()) {
+            if (isset($validated['address'])) {
+                PlatformSetting::updateOrCreate(['key' => 'authority_address'], ['value' => $validated['address'], 'category' => 'general', 'description' => 'Authority Street Address']);
+            }
+            if (isset($validated['city'])) {
+                PlatformSetting::updateOrCreate(['key' => 'authority_city'], ['value' => $validated['city'], 'category' => 'general', 'description' => 'Authority City']);
+            }
+            if (isset($validated['state'])) {
+                PlatformSetting::updateOrCreate(['key' => 'authority_state'], ['value' => $validated['state'], 'category' => 'general', 'description' => 'Authority State']);
+            }
+            if (isset($validated['pin_code'])) {
+                PlatformSetting::updateOrCreate(['key' => 'authority_pin_code'], ['value' => $validated['pin_code'], 'category' => 'general', 'description' => 'Authority PIN/Postal Code']);
+            }
+            if (isset($validated['jurisdiction'])) {
+                PlatformSetting::updateOrCreate(['key' => 'authority_jurisdiction'], ['value' => $validated['jurisdiction'], 'category' => 'general', 'description' => 'Authority Regulatory Jurisdiction']);
+            }
+
+            AuditLog::create([
+                'user_id' => $user->id,
+                'action' => 'Admin Authority Profile Updated',
+                'category' => 'compliance',
+                'details' => 'Authority regulatory profile and command center details updated.',
+                'ip_address' => $request->ip(),
+                'created_at' => now(),
+            ]);
+        } elseif ($user->role === 'manufacturer' && $user->manufacturerProfile) {
             $user->manufacturerProfile->update([
                 'address' => $validated['address'] ?? $user->manufacturerProfile->address,
                 'city' => $validated['city'] ?? $user->manufacturerProfile->city,
                 'state' => $validated['state'] ?? $user->manufacturerProfile->state,
                 'pin_code' => $validated['pin_code'] ?? $user->manufacturerProfile->pin_code,
             ]);
-        } elseif ($user->role === 'distributor_pharmacy' && $user->distributorProfile) {
+        } elseif (($user->role === 'distributor_pharmacy' || $user->role === 'distributor' || $user->role === 'pharmacy') && $user->distributorProfile) {
             $user->distributorProfile->update([
                 'address' => $validated['address'] ?? $user->distributorProfile->address,
                 'city' => $validated['city'] ?? $user->distributorProfile->city,

@@ -56,6 +56,8 @@ class RegisterController extends Controller
             'phone' => ['nullable', 'string', 'max:30'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'terms' => ['accepted'],
+            'license_document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'registration_document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ];
 
         $messages = [
@@ -67,6 +69,10 @@ class RegisterController extends Controller
             'password.min' => 'Password must be at least 8 characters long.',
             'password.confirmed' => 'Password confirmation does not match.',
             'terms.accepted' => 'You must agree to the Terms of Service and Privacy Policy.',
+            'license_document.mimes' => 'License document must be a PDF, JPG, JPEG, or PNG file.',
+            'license_document.max' => 'License document must not exceed 5MB.',
+            'registration_document.mimes' => 'Registration document must be a PDF, JPG, JPEG, or PNG file.',
+            'registration_document.max' => 'Registration document must not exceed 5MB.',
         ];
 
         try {
@@ -75,13 +81,15 @@ class RegisterController extends Controller
                 $uploadedDocs = [];
                 if ($request->hasFile('license_document')) {
                     $file = $request->file('license_document');
-                    $filename = time() . '_lic_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
+                    $ext = in_array(strtolower($file->getClientOriginalExtension()), ['pdf', 'jpg', 'jpeg', 'png']) ? strtolower($file->getClientOriginalExtension()) : 'pdf';
+                    $filename = time() . '_lic_' . Str::random(8) . '.' . $ext;
                     $file->storeAs('documents', $filename, 'public');
                     $uploadedDocs[] = 'documents/' . $filename;
                 }
                 if ($request->hasFile('registration_document')) {
                     $file = $request->file('registration_document');
-                    $filename = time() . '_reg_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
+                    $ext = in_array(strtolower($file->getClientOriginalExtension()), ['pdf', 'jpg', 'jpeg', 'png']) ? strtolower($file->getClientOriginalExtension()) : 'pdf';
+                    $filename = time() . '_reg_' . Str::random(8) . '.' . $ext;
                     $file->storeAs('documents', $filename, 'public');
                     $uploadedDocs[] = 'documents/' . $filename;
                 }

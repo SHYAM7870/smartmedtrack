@@ -58,4 +58,34 @@ class PharmacyOrder extends Model
     {
         return $this->hasMany(PharmacyOrderItem::class, 'pharmacy_order_id');
     }
+
+    public function getMedicineNameAttribute(): string
+    {
+        return $this->items->first()?->item_name ?? 'Pharmaceutical Formulation';
+    }
+
+    public function getQuantityRequestedAttribute(): int
+    {
+        return (int) ($this->items->sum('quantity_ordered') ?: 0);
+    }
+
+    public function getDosageFormAttribute(): string
+    {
+        return $this->items->first()?->dosage_form ?? 'Standard';
+    }
+
+    public function getUrgencyAttribute(): string
+    {
+        return $this->priority ?? 'normal';
+    }
+
+    public function getPharmacyIdAttribute(): ?int
+    {
+        return $this->pharmacy_user_id;
+    }
+
+    public function setPharmacyIdAttribute($value): void
+    {
+        $this->attributes['pharmacy_user_id'] = $value;
+    }
 }

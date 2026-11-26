@@ -20,7 +20,6 @@ class Shipment extends Model
         'carrier_name',
         'received_quantity',
         'origin_address',
-
         'destination_address',
         'status',
         'receiving_status',
@@ -52,6 +51,11 @@ class Shipment extends Model
         return $this->belongsTo(User::class, 'receiver_id');
     }
 
+    public function distributor()
+    {
+        return $this->belongsTo(User::class, 'sender_id');
+    }
+
     public function batch()
     {
         return $this->belongsTo(ProductBatch::class, 'batch_id');
@@ -60,5 +64,70 @@ class Shipment extends Model
     public function receivedByUser()
     {
         return $this->belongsTo(User::class, 'received_by');
+    }
+
+    public function getOriginAttribute(): ?string
+    {
+        return $this->origin_address;
+    }
+
+    public function setOriginAttribute($value): void
+    {
+        $this->attributes['origin_address'] = $value;
+    }
+
+    public function getDestinationAttribute(): ?string
+    {
+        return $this->destination_address;
+    }
+
+    public function setDestinationAttribute($value): void
+    {
+        $this->attributes['destination_address'] = $value;
+    }
+
+    public function getCarrierAttribute(): ?string
+    {
+        return $this->carrier_name;
+    }
+
+    public function setCarrierAttribute($value): void
+    {
+        $this->attributes['carrier_name'] = $value;
+    }
+
+    public function getDistributorIdAttribute(): ?int
+    {
+        return $this->sender_id;
+    }
+
+    public function setDistributorIdAttribute($value): void
+    {
+        $this->attributes['sender_id'] = $value;
+    }
+
+    public function getPharmacyIdAttribute(): ?int
+    {
+        return $this->receiver_id;
+    }
+
+    public function setPharmacyIdAttribute($value): void
+    {
+        $this->attributes['receiver_id'] = $value;
+    }
+
+    public function getProductBatchIdAttribute(): ?int
+    {
+        return $this->batch_id;
+    }
+
+    public function setProductBatchIdAttribute($value): void
+    {
+        $this->attributes['batch_id'] = $value;
+    }
+
+    public function getBatchNumberAttribute(): ?string
+    {
+        return $this->batch?->batch_number ?? $this->product_name ?? 'N/A';
     }
 }

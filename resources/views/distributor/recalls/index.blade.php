@@ -88,7 +88,7 @@
                 <small class="text-muted" style="font-size: 11px;">Enforce immediate distribution cessation and inspect affected inventory holds</small>
             </div>
             <form method="GET" action="{{ route('distributor.recalls.index') }}" class="d-flex flex-wrap align-items-center gap-2">
-                <div class="input-group input-group-sm" style="max-width: 220px;">
+                <div class="input   -group input-group-sm" style="max-width: 220px;">
                     <span class="input-group-text bg-transparent border-end-0"><i class="bi bi-search text-muted"></i></span>
                     <input type="text" name="search" class="form-control border-start-0" placeholder="Search Recall #, Drug..." value="{{ request('search') }}">
                 </div>

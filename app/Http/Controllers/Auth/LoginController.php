@@ -143,10 +143,24 @@ class LoginController extends Controller
 
     protected function redirectUserByRole(User $user)
     {
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+        if ($user->isManufacturer()) {
+            return redirect()->route('manufacturer.dashboard');
+        }
+        if ($user->isPharmacy()) {
+            return redirect()->route('pharmacy.dashboard');
+        }
+        if ($user->isDistributor()) {
+            return redirect()->route('distributor.dashboard');
+        }
+
         return match ($user->role) {
             'admin' => redirect()->route('admin.dashboard'),
             'manufacturer' => redirect()->route('manufacturer.dashboard'),
             'distributor_pharmacy' => redirect()->route('distributor.dashboard'),
+            'pharmacy' => redirect()->route('pharmacy.dashboard'),
             default => redirect()->route('login'),
         };
     }

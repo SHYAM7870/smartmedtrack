@@ -33,7 +33,7 @@ class DistributorRecallController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('recall_number', 'like', "%{$search}%")
                   ->orWhere('title', 'like', "%{$search}%")
-                  ->orWhereHas('product', fn($pq) => $pq->where('name', 'like', "%{$search}%")->orWhere('product_name', 'like', "%{$search}%"))
+                  ->orWhereHas('product', fn($pq) => $pq->where('product_name', 'like', "%{$search}%")->orWhere('generic_name', 'like', "%{$search}%"))
                   ->orWhereHas('batch', fn($bq) => $bq->where('batch_number', 'like', "%{$search}%"));
             });
         }

@@ -31,6 +31,11 @@ class Product extends Model
         'status',
     ];
 
+    public function getNameAttribute(): ?string
+    {
+        return $this->product_name;
+    }
+
     public function manufacturer()
     {
         return $this->belongsTo(User::class, 'user_id');

@@ -22,7 +22,14 @@ class RoleMiddleware
 
         $user = Auth::user();
 
-        if ($user->role !== $role) {
+        $hasAccess = match ($role) {
+            'pharmacy' => $user->isPharmacy() || $user->role === 'pharmacy',
+            'distributor' => $user->isDistributor() || $user->role === 'distributor',
+            'distributor_pharmacy' => in_array($user->role, ['distributor', 'pharmacy', 'distributor_pharmacy']),
+            default => ($user->role === $role),
+        };
+
+        if (!$hasAccess) {
             abort(403, 'Unauthorized. Access restricted for your assigned role.');
         }
 

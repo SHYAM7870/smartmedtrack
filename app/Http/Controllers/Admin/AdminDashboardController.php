@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\AdminAnalyticsService;
 use App\Models\AuditLog;
 use App\Models\Product;
 use App\Models\ProductBatch;
@@ -21,8 +22,16 @@ use Illuminate\Support\Str;
 
 class AdminDashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request, AdminAnalyticsService $analyticsService)
     {
+        if ($request->ajax() || $request->wantsJson() || $request->query('format') === 'json') {
+            return response()->json($analyticsService->getFullAnalytics($request));
+        }
+
+        $analytics = $analyticsService->getFullAnalytics($request);
+        $filterRange = $analytics['range'];
+        $kpiCards = $analytics['kpis'];
+        $graphs = $analytics['graphs'];
         $totalManufacturers = User::where(function ($q) {
             $q->where('role', 'manufacturer')
               ->orWhereHas('manufacturerProfile');
@@ -117,8 +126,20 @@ class AdminDashboardController extends Controller
             'suspiciousLogs',
             'recentActivities',
             'recentLogs',
-            'recentComplaints'
+            'recentComplaints',
+            'analytics',
+            'filterRange',
+            'kpiCards',
+            'graphs'
         ));
+    }
+
+    /**
+     * Dedicated JSON endpoint for AJAX analytics queries.
+     */
+    public function analyticsData(Request $request, AdminAnalyticsService $analyticsService)
+    {
+        return response()->json($analyticsService->getFullAnalytics($request));
     }
 
     /**

@@ -90,27 +90,52 @@
                                 </div>
                             </div>
 
-                            @if ($user->role !== 'admin')
-                                <div class="col-12"><hr class="my-2" style="border-color:var(--smt-border-color, #e4eaf2);"></div>
+                            <div class="col-12"><hr class="my-2" style="border-color:var(--smt-border-color, #e4eaf2);"></div>
 
+                            @if ($user->role === 'admin')
                                 <div class="col-12">
-                                    <label class="form-label fw-semibold small" style="color:var(--smt-text-dark, #172b4d);">Street Address</label>
-                                    <input type="text" name="address" class="form-control" value="{{ old('address', $user->role === 'manufacturer' ? $user->manufacturerProfile->address : $user->distributorProfile->address) }}">
+                                    <label class="form-label fw-semibold small" style="color:var(--smt-text-dark, #172b4d);">Authority Headquarters / Command Center Address</label>
+                                    <input type="text" name="address" class="form-control" value="{{ old('address', $authoritySettings['address'] ?? 'National Medicine Regulatory Authority HQ') }}">
                                 </div>
 
                                 <div class="col-md-4">
                                     <label class="form-label fw-semibold small" style="color:var(--smt-text-dark, #172b4d);">City</label>
-                                    <input type="text" name="city" class="form-control" value="{{ old('city', $user->role === 'manufacturer' ? $user->manufacturerProfile->city : $user->distributorProfile->city) }}">
+                                    <input type="text" name="city" class="form-control" value="{{ old('city', $authoritySettings['city'] ?? 'Washington') }}">
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold small" style="color:var(--smt-text-dark, #172b4d);">State / Jurisdiction</label>
+                                    <input type="text" name="state" class="form-control" value="{{ old('state', $authoritySettings['state'] ?? 'DC') }}">
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold small" style="color:var(--smt-text-dark, #172b4d);">Postal / PIN Code</label>
+                                    <input type="text" name="pin_code" class="form-control" value="{{ old('pin_code', $authoritySettings['pin_code'] ?? '20001') }}">
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold small" style="color:var(--smt-text-dark, #172b4d);">Regulatory Oversight Jurisdiction</label>
+                                    <input type="text" name="jurisdiction" class="form-control" value="{{ old('jurisdiction', $authoritySettings['jurisdiction'] ?? 'National Pharmaceutical Supply Chain Oversight & Track-and-Trace') }}">
+                                </div>
+                            @else
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold small" style="color:var(--smt-text-dark, #172b4d);">Street Address</label>
+                                    <input type="text" name="address" class="form-control" value="{{ old('address', $user->role === 'manufacturer' ? ($user->manufacturerProfile->address ?? '') : ($user->distributorProfile->address ?? '')) }}">
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold small" style="color:var(--smt-text-dark, #172b4d);">City</label>
+                                    <input type="text" name="city" class="form-control" value="{{ old('city', $user->role === 'manufacturer' ? ($user->manufacturerProfile->city ?? '') : ($user->distributorProfile->city ?? '')) }}">
                                 </div>
 
                                 <div class="col-md-4">
                                     <label class="form-label fw-semibold small" style="color:var(--smt-text-dark, #172b4d);">State</label>
-                                    <input type="text" name="state" class="form-control" value="{{ old('state', $user->role === 'manufacturer' ? $user->manufacturerProfile->state : $user->distributorProfile->state) }}">
+                                    <input type="text" name="state" class="form-control" value="{{ old('state', $user->role === 'manufacturer' ? ($user->manufacturerProfile->state ?? '') : ($user->distributorProfile->state ?? '')) }}">
                                 </div>
 
                                 <div class="col-md-4">
                                     <label class="form-label fw-semibold small" style="color:var(--smt-text-dark, #172b4d);">PIN Code</label>
-                                    <input type="text" name="pin_code" class="form-control" value="{{ old('pin_code', $user->role === 'manufacturer' ? $user->manufacturerProfile->pin_code : $user->distributorProfile->pin_code) }}">
+                                    <input type="text" name="pin_code" class="form-control" value="{{ old('pin_code', $user->role === 'manufacturer' ? ($user->manufacturerProfile->pin_code ?? '') : ($user->distributorProfile->pin_code ?? '')) }}">
                                 </div>
                             @endif
                         </div>

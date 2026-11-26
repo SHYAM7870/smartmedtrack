@@ -108,6 +108,26 @@ class User extends Authenticatable
         return $this->hasMany(ProductionRecord::class, 'user_id');
     }
 
+    public function pharmacyOrders()
+    {
+        return $this->hasMany(PharmacyOrder::class, 'pharmacy_user_id');
+    }
+
+    public function pharmacyInventories()
+    {
+        return $this->hasMany(PharmacyInventory::class, 'user_id');
+    }
+
+    public function pharmacySales()
+    {
+        return $this->hasMany(PharmacySale::class, 'user_id');
+    }
+
+    public function pharmacyReturns()
+    {
+        return $this->hasMany(PharmacyReturn::class, 'user_id');
+    }
+
     public function getOrganizationNameAttribute(): string
     {
         if ($this->manufacturerProfile && $this->manufacturerProfile->company_name) {

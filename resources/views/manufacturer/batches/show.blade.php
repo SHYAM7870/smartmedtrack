@@ -172,18 +172,33 @@
 
         <div class="col-12 col-lg-6">
             <div class="smt-card h-100">
-                <div class="smt-card-header">
+                <div class="smt-card-header d-flex justify-content-between align-items-center">
                     <div class="d-flex align-items-center gap-2">
                         <i class="bi bi-qr-code-scan fs-5" style="color: var(--smt-primary-teal);"></i>
                         <h6 class="fw-bold mb-0" style="color: var(--smt-text-dark);">GS1 Digital Identity & QR Token</h6>
                     </div>
+                    <button type="button" class="btn btn-sm btn-outline-teal d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#printLabelModal">
+                        <i class="bi bi-printer-fill"></i> Print GS1 Label
+                    </button>
                 </div>
                 <div class="smt-card-body">
-                    <div class="d-flex align-items-center gap-3 p-3 rounded-3 mb-3" style="background: rgba(13, 148, 136, 0.08); border: 1px solid rgba(13, 148, 136, 0.2);">
-                        <i class="bi bi-qr-code fs-1" style="color: var(--smt-primary-teal);"></i>
-                        <div class="overflow-hidden">
-                            <span class="small fw-semibold d-block" style="color: var(--smt-primary-teal);">GS1 DataMatrix Matrix Token</span>
-                            <small class="font-monospace text-truncate d-block" style="color: var(--smt-text-muted);">{{ $batch->qr_code_secret }}</small>
+                    <div class="d-flex flex-column flex-sm-row align-items-center gap-3 p-3 rounded-3 mb-3" style="background: rgba(13, 148, 136, 0.08); border: 1px solid rgba(13, 148, 136, 0.2);">
+                        <div id="batchQrCanvas" class="p-2 bg-white rounded-3 shadow-sm d-flex align-items-center justify-content-center" style="min-width: 120px; min-height: 120px;">
+                            <img id="batchQrFallback" src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data={{ urlencode($batch->batch_number) }}" alt="QR Code" class="img-fluid" style="width: 100px; height: 100px;" onerror="this.style.display='none'; document.getElementById('batchQrIcon').classList.remove('d-none');">
+                            <i id="batchQrIcon" class="bi bi-qr-code fs-1 d-none" style="color: var(--smt-primary-teal);"></i>
+                        </div>
+                        <div class="overflow-hidden flex-grow-1 text-center text-sm-start">
+                            <span class="small fw-semibold d-block text-uppercase" style="color: var(--smt-primary-teal); letter-spacing: 0.5px;">GS1 DataMatrix Matrix Token</span>
+                            <small class="font-monospace text-truncate d-block my-1" style="color: var(--smt-text-dark); background: rgba(255,255,255,0.7); padding: 4px 8px; border-radius: 4px;">{{ $batch->qr_code_secret }}</small>
+                            <small class="text-muted d-block" style="font-size: 11px;">Scannable payload: <code class="text-teal">{{ $batch->batch_number }}</code></small>
+                            <div class="mt-2 d-flex gap-2 justify-content-center justify-content-sm-start">
+                                <button type="button" class="btn btn-xs btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ $batch->batch_number }}'); this.innerText='Copied!'; setTimeout(() => this.innerText='Copy Batch #', 2000);">
+                                    Copy Batch #
+                                </button>
+                                <button type="button" class="btn btn-xs btn-outline-teal" data-bs-toggle="modal" data-bs-target="#printLabelModal">
+                                    <i class="bi bi-tag-fill me-1"></i> Packaging Label
+                                </button>
+                            </div>
                         </div>
                     </div>
                     <div class="row g-2 small">
@@ -193,7 +208,7 @@
                         </div>
                         <div class="col-6">
                             <span class="d-block" style="color: var(--smt-text-muted);">National Registry Status</span>
-                            <span class="smt-badge smt-badge-success">Traceable & Verified</span>
+                            <span class="smt-badge smt-badge-success"><i class="bi bi-check-circle-fill me-1"></i> Traceable & Verified</span>
                         </div>
                     </div>
                 </div>
@@ -283,5 +298,73 @@
             </div>
         </div>
     </div>
+
+    {{-- GS1 PACKAGING LABEL PRINT MODAL --}}
+    <div class="modal fade" id="printLabelModal" tabindex="-1" aria-labelledby="printLabelModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="background: var(--smt-card-bg); border: 1px solid var(--smt-card-border); color: var(--smt-text-dark);">
+                <div class="modal-header border-0 pb-0">
+                    <h6 class="modal-title fw-bold" id="printLabelModalLabel"><i class="bi bi-tag-fill me-1" style="color: var(--smt-primary-teal);"></i> GS1 Pharmaceutical Packaging Label</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-3">
+                    <div id="printablePharmaLabel" class="p-3 bg-white text-dark rounded-3 border shadow-sm" style="font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.4;">
+                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                            <div>
+                                <strong style="font-size: 14px; font-family: 'Plus Jakarta Sans', sans-serif;">{{ $batch->product->product_name ?? 'Pharmaceutical Product' }}</strong>
+                                <div class="text-muted" style="font-size: 11px;">{{ $batch->product->generic_name ?? '' }} • {{ $batch->product->dosage_form ?? '' }} {{ $batch->product->strength ?? '' }}</div>
+                            </div>
+                            <span class="badge bg-dark text-white px-2 py-1">Rx Only</span>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-8">
+                                <div><strong>BATCH:</strong> {{ $batch->batch_number }}</div>
+                                <div><strong>GTIN:</strong> {{ $batch->gtin }}</div>
+                                <div><strong>MFG:</strong> {{ $batch->manufacturing_date->format('d/m/Y') }}</div>
+                                <div><strong>EXP:</strong> {{ $batch->expiry_date->format('d/m/Y') }}</div>
+                                <div><strong>QTY:</strong> {{ number_format($batch->quantity) }} {{ $batch->unit_of_measurement }}</div>
+                                <div class="mt-1 small text-muted"><strong>MFG BY:</strong> {{ $batch->user->organization_name ?? 'Licensed Manufacturer' }}</div>
+                            </div>
+                            <div class="col-4 text-center d-flex flex-column align-items-center justify-content-center">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data={{ urlencode($batch->batch_number) }}" alt="QR Code" class="img-fluid border p-1" style="width: 84px; height: 84px;">
+                                <div class="text-muted" style="font-size: 9px; margin-top: 2px;">SCAN TO VERIFY</div>
+                            </div>
+                        </div>
+                        <div class="border-top pt-1 text-center" style="font-size: 9px; color: #666;">
+                            SMARTMEDTRACK SECURE TRACEABILITY LEDGER &bull; GS1 COMPLIANT
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-sm btn-teal text-white" onclick="printPharmaLabel()">
+                        <i class="bi bi-printer-fill me-1"></i> Print Thermal Label
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @push('scripts')
+    <script>
+        function printPharmaLabel() {
+            const printContent = document.getElementById('printablePharmaLabel').innerHTML;
+            const originalContent = document.body.innerHTML;
+            const printWindow = window.open('', '', 'width=600,height=400');
+            printWindow.document.write('<html><head><title>Print Label - ' + @json($batch->batch_number) + '</title>');
+            printWindow.document.write('<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">');
+            printWindow.document.write('<style>body{padding:20px; font-family:"Courier New", monospace;} @media print{body{padding:0;}}</style>');
+            printWindow.document.write('</head><body>');
+            printWindow.document.write(printContent);
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            printWindow.focus();
+            setTimeout(function() {
+                printWindow.print();
+                printWindow.close();
+            }, 500);
+        }
+    </script>
+    @endpush
 
 @endsection

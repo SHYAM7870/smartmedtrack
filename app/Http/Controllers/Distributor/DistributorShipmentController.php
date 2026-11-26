@@ -111,11 +111,14 @@ class DistributorShipmentController extends Controller
             'temperature_alert' => false,
         ]);
 
-        // If created from a pharmacy order, update order status to dispatched
+        // If created from a pharmacy order, update order status to dispatched and associate pharmacy receiver
         if (!empty($validated['order_id'])) {
             $order = PharmacyOrder::where('distributor_id', $user->id)->find($validated['order_id']);
             if ($order) {
                 $order->update(['status' => 'dispatched']);
+                $shipment->update([
+                    'receiver_id' => $order->pharmacy_user_id,
+                ]);
             }
         } else {
             // Direct manual dispatch: deduct stock from distributor inventory

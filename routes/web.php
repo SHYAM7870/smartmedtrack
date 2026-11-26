@@ -30,6 +30,16 @@ use App\Http\Controllers\Distributor\DistributorShipmentController;
 use App\Http\Controllers\Distributor\PharmacyOrderController;
 use App\Http\Controllers\Distributor\ShipmentReceivingController;
 use App\Http\Controllers\Distributor\VerificationController as DistributorVerificationController;
+use App\Http\Controllers\Pharmacy\PharmacyDashboardController;
+use App\Http\Controllers\Pharmacy\PharmacyOrderController as PharmacyMedicineOrderController;
+use App\Http\Controllers\Pharmacy\PharmacyReceivingController;
+use App\Http\Controllers\Pharmacy\PharmacyVerificationController;
+use App\Http\Controllers\Pharmacy\PharmacyInventoryController;
+use App\Http\Controllers\Pharmacy\PharmacySalesController;
+use App\Http\Controllers\Pharmacy\PharmacyReturnController;
+use App\Http\Controllers\Pharmacy\PharmacyRecallController;
+use App\Http\Controllers\Pharmacy\PharmacyAlertController;
+use App\Http\Controllers\Pharmacy\PharmacyReportController;
 use App\Http\Controllers\ProfileController;
 
 
@@ -67,6 +77,7 @@ Route::post('/logout', [LogoutController::class, 'logout'])->middleware('auth')-
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     // 1. Dashboard Overview
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/analytics/data', [AdminDashboardController::class, 'analyticsData'])->name('analytics.data');
     
     // 2. Organization Management
     Route::get('/organizations', [AdminDashboardController::class, 'organizations'])->name('organizations');
@@ -254,6 +265,62 @@ Route::middleware(['auth', 'role:distributor_pharmacy'])->prefix('distributor')-
     Route::get('/reports/stock/export',              [DistributorReportController::class, 'exportStockCsv'])->name('reports.stock.export');
     Route::get('/reports/shipments',                 [DistributorReportController::class, 'shipmentReport'])->name('reports.shipments');
     Route::get('/reports/shipments/export',          [DistributorReportController::class, 'exportShipmentCsv'])->name('reports.shipments.export');
+});
+
+// Pharmacy Routes (Role: pharmacy or distributor_pharmacy with organization_type = pharmacy)
+Route::middleware(['auth', 'role:pharmacy'])->prefix('pharmacy')->name('pharmacy.')->group(function () {
+    // Dashboard & Profile
+    Route::get('/dashboard', [PharmacyDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/profile', [PharmacyDashboardController::class, 'profile'])->name('profile');
+    Route::post('/profile', [PharmacyDashboardController::class, 'updateProfile'])->name('profile.update');
+
+    // 59 Orders: Create medicine order & Order history
+    Route::get('/orders', [PharmacyMedicineOrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/create', [PharmacyMedicineOrderController::class, 'create'])->name('orders.create');
+    Route::post('/orders', [PharmacyMedicineOrderController::class, 'store'])->name('orders.store');
+    Route::get('/orders/{id}', [PharmacyMedicineOrderController::class, 'show'])->name('orders.show');
+
+    // 60-62 Receiving: Inbound shipments from Distributors
+    Route::get('/receiving', [PharmacyReceivingController::class, 'index'])->name('receiving.index');
+    Route::get('/receiving/{id}', [PharmacyReceivingController::class, 'show'])->name('receiving.show');
+    Route::post('/receiving/{id}/check-quantity', [PharmacyReceivingController::class, 'checkQuantity'])->name('receiving.check-quantity');
+    Route::post('/receiving/{id}/accept', [PharmacyReceivingController::class, 'acceptShipment'])->name('receiving.accept');
+    Route::post('/receiving/{id}/report-issue', [PharmacyReceivingController::class, 'reportIssue'])->name('receiving.report-issue');
+
+    // 63-64 Verification: Scan / Verify QR & Medicine Status Check
+    Route::get('/verification', [PharmacyVerificationController::class, 'index'])->name('verification.index');
+    Route::post('/verification/verify', [PharmacyVerificationController::class, 'verify'])->name('verification.verify');
+
+    // 65 & 67 Inventory: View stock, batch & expiry tracking, update stock
+    Route::get('/inventory', [PharmacyInventoryController::class, 'index'])->name('inventory.index');
+    Route::post('/inventory', [PharmacyInventoryController::class, 'store'])->name('inventory.store');
+    Route::get('/inventory/{id}', [PharmacyInventoryController::class, 'show'])->name('inventory.show');
+    Route::post('/inventory/{id}/update-stock', [PharmacyInventoryController::class, 'updateStock'])->name('inventory.update-stock');
+
+    // 66 Inventory: Record sale / dispensing (POS) & Sales history
+    Route::get('/sales', [PharmacySalesController::class, 'index'])->name('sales.index');
+    Route::get('/sales/create', [PharmacySalesController::class, 'create'])->name('sales.create');
+    Route::post('/sales', [PharmacySalesController::class, 'store'])->name('sales.store');
+    Route::get('/sales/{id}', [PharmacySalesController::class, 'show'])->name('sales.show');
+
+    // 68 Returns: Return medicine to distributor & Return history
+    Route::get('/returns', [PharmacyReturnController::class, 'index'])->name('returns.index');
+    Route::post('/returns', [PharmacyReturnController::class, 'store'])->name('returns.store');
+
+    // 69 Recalls: Block recalled medicine
+    Route::get('/recalls', [PharmacyRecallController::class, 'index'])->name('recalls.index');
+    Route::post('/recalls/{id}/block', [PharmacyRecallController::class, 'blockStock'])->name('recalls.block');
+    Route::post('/recalls/{id}/unblock', [PharmacyRecallController::class, 'unblockStock'])->name('recalls.unblock');
+
+    // 70 & 71 Alerts: Low stock & Expiry alerts
+    Route::get('/alerts/low-stock', [PharmacyAlertController::class, 'lowStock'])->name('alerts.low-stock');
+    Route::get('/alerts/expiry', [PharmacyAlertController::class, 'expiry'])->name('alerts.expiry');
+
+    // 72 & 73 Reports: Inventory & Sales reports + CSV export
+    Route::get('/reports/inventory', [PharmacyReportController::class, 'inventoryReport'])->name('reports.inventory');
+    Route::get('/reports/inventory/export', [PharmacyReportController::class, 'exportInventoryCsv'])->name('reports.inventory.export');
+    Route::get('/reports/sales', [PharmacyReportController::class, 'salesReport'])->name('reports.sales');
+    Route::get('/reports/sales/export', [PharmacyReportController::class, 'exportSalesCsv'])->name('reports.sales.export');
 });
 
 
